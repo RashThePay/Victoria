@@ -1,0 +1,667 @@
+/* ========================================
+   VICTORIA - Victorian Era Political Simulation
+   Persian/RTL UI with Faction Color Coding
+   ======================================== */
+
+:root {
+  /* Base Colors - Victorian Palette */
+  --bg-parchment: #f9f6f0;
+  --bg-panel: #fffbf5;
+  --bg-card: #fff;
+  --text-primary: #2b2520;
+  --text-secondary: #6b5a4a;
+  --text-muted: #8b7a6a;
+  --border-light: rgba(107, 90, 74, 0.15);
+  --border-medium: rgba(107, 90, 74, 0.3);
+  --shadow-soft: rgba(43, 37, 32, 0.08);
+  
+  /* Faction Colors */
+  --landlords: #8B4789;        /* Purple */
+  --devout: #20B2AA;           /* Teal */
+  --military: #8B4513;         /* Saddle Brown */
+  --capitalists: #FF8C00;      /* Orange */
+  --intellectuals: #FFD700;    /* Yellow/Gold */
+  --workers: #DC143C;          /* Red */
+  
+  /* Faction Colors - Light variants */
+  --landlords-light: rgba(139, 71, 137, 0.1);
+  --devout-light: rgba(32, 178, 170, 0.1);
+  --military-light: rgba(139, 69, 19, 0.1);
+  --capitalists-light: rgba(255, 140, 0, 0.1);
+  --intellectuals-light: rgba(255, 215, 0, 0.1);
+  --workers-light: rgba(220, 20, 60, 0.1);
+  
+  /* UI Accent Colors */
+  --accent-gold: #c9a961;
+  --accent-bronze: #8b6f47;
+  --status-success: #2d7a3e;
+  --status-warning: #d97706;
+  --status-error: #b91c1c;
+}
+
+/* ========================================
+   TYPOGRAPHY & BASE STYLES
+   ======================================== */
+@import url('https://tetunori.github.io/fluent-emoji-webfont/dist/FluentEmojiColor.css');
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family:'Fluent Emoji Color','Vazirmatn', 'Tahoma', 'Geneva', 'Verdana', sans-serif;
+}
+
+html, body, #root {
+  height: 100%;
+  overflow-x: hidden;
+}
+
+body {
+
+  background: linear-gradient(165deg, var(--bg-parchment) 0%, #efe7df 100%);
+  color: var(--text-primary);
+  direction: rtl;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-weight: 600;
+  letter-spacing: 0.5px;
+}
+
+/* ========================================
+   LAYOUT
+   ======================================== */
+
+.app-root {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 24px;
+  min-height: 100vh;
+}
+
+.app-hero {
+  background: linear-gradient(135deg, var(--bg-panel) 0%, var(--bg-card) 100%);
+  padding: 32px;
+  border-radius: 12px;
+  box-shadow: 0 8px 24px var(--shadow-soft);
+  text-align: center;
+  border: 2px solid var(--border-light);
+  margin-bottom: 32px;
+  position: relative;
+  overflow: hidden;
+}
+
+.app-hero::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, 
+    var(--landlords), 
+    var(--devout), 
+    var(--military), 
+    var(--capitalists), 
+    var(--intellectuals), 
+    var(--workers)
+  );
+}
+
+.app-hero h1 {
+  font-size: 42px;
+  letter-spacing: 3px;
+  margin-bottom: 8px;
+  color: var(--text-primary);
+  text-shadow: 2px 2px 4px rgba(0,0,0,0.05);
+}
+
+.subtitle {
+  font-size: 16px;
+  color: var(--text-secondary);
+  font-weight: 400;
+}
+
+/* ========================================
+   PANELS & CARDS
+   ======================================== */
+
+.panel {
+  background: linear-gradient(135deg, var(--bg-card) 0%, var(--bg-panel) 100%);
+  border: 1px solid var(--border-light);
+  border-radius: 12px;
+  padding: 24px;
+  box-shadow: 0 4px 12px var(--shadow-soft);
+  margin-bottom: 24px;
+}
+
+.panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+  padding-bottom: 16px;
+  border-bottom: 2px solid var(--border-light);
+}
+
+.panel-title {
+  font-size: 24px;
+  color: var(--text-primary);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.panel-badge {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 16px;
+  font-size: 13px;
+  font-weight: 600;
+  background: var(--accent-gold);
+  color: var(--bg-card);
+}
+
+.card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-light);
+  border-radius: 8px;
+  padding: 16px;
+  transition: all 0.2s ease;
+}
+
+.card:hover {
+  box-shadow: 0 6px 16px var(--shadow-soft);
+  border-color: var(--border-medium);
+}
+
+/* ========================================
+   FACTION STYLING
+   ======================================== */
+
+.faction-card {
+  border-left: 4px solid var(--accent-gold);
+  cursor: pointer;
+  position: relative;
+}
+
+.faction-card.landlords { border-left-color: var(--landlords); }
+.faction-card.devout { border-left-color: var(--devout); }
+.faction-card.military { border-left-color: var(--military); }
+.faction-card.capitalists { border-left-color: var(--capitalists); }
+.faction-card.intellectuals { border-left-color: var(--intellectuals); }
+.faction-card.workers { border-left-color: var(--workers); }
+
+.faction-card.selected {
+  box-shadow: 0 8px 20px var(--shadow-soft);
+  transform: translateY(-2px);
+}
+
+.faction-card.landlords.selected { background: var(--landlords-light); }
+.faction-card.devout.selected { background: var(--devout-light); }
+.faction-card.military.selected { background: var(--military-light); }
+.faction-card.capitalists.selected { background: var(--capitalists-light); }
+.faction-card.intellectuals.selected { background: var(--intellectuals-light); }
+.faction-card.workers.selected { background: var(--workers-light); }
+
+.faction-icon {
+  width: 48px;
+  height: 48px;
+  font-size: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  margin-left: 16px;
+}
+
+.faction-name {
+  font-size: 20px;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.faction-description {
+  font-size: 14px;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+.faction-stats {
+  display: flex;
+  gap: 16px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border-light);
+}
+
+.faction-stat {
+  flex: 1;
+  text-align: center;
+}
+
+.faction-stat-label {
+  font-size: 11px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 4px;
+}
+
+.faction-stat-value {
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.faction-stat-value.landlords { color: var(--landlords); }
+.faction-stat-value.devout { color: var(--devout); }
+.faction-stat-value.military { color: var(--military); }
+.faction-stat-value.capitalists { color: var(--capitalists); }
+.faction-stat-value.intellectuals { color: var(--intellectuals); }
+.faction-stat-value.workers { color: var(--workers); }
+
+/* ========================================
+   BUTTONS
+   ======================================== */
+
+.btn {
+  padding: 12px 24px;
+  border-radius: 8px;
+  border: 1px solid var(--border-medium);
+  background: var(--bg-card);
+  color: var(--text-primary);
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  text-decoration: none;
+}
+
+.btn:hover:not(:disabled) {
+  background: var(--bg-panel);
+  box-shadow: 0 4px 12px var(--shadow-soft);
+  transform: translateY(-1px);
+}
+
+.btn:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn-primary {
+  background: var(--accent-gold);
+  color: var(--bg-card);
+  border: none;
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: var(--accent-bronze);
+}
+
+.btn-landlords { background: var(--landlords); color: white; border: none; }
+.btn-devout { background: var(--devout); color: white; border: none; }
+.btn-military { background: var(--military); color: white; border: none; }
+.btn-capitalists { background: var(--capitalists); color: white; border: none; }
+.btn-intellectuals { background: var(--intellectuals); color: #333; border: none; }
+.btn-workers { background: var(--workers); color: white; border: none; }
+
+.btn-group {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+/* ========================================
+   FORMS
+   ======================================== */
+
+.form-group {
+  margin-bottom: 20px;
+}
+
+.form-label {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: 8px;
+}
+
+.form-input {
+  width: 100%;
+  padding: 12px 16px;
+  border: 2px solid var(--border-light);
+  border-radius: 8px;
+  font-size: 15px;
+  background: var(--bg-card);
+  color: var(--text-primary);
+  transition: all 0.2s ease;
+  font-family: inherit;
+  direction: inherit;
+}
+
+.form-input:focus {
+  outline: none;
+  border-color: var(--accent-gold);
+  box-shadow: 0 0 0 3px rgba(201, 169, 97, 0.1);
+}
+
+.form-select {
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%236b5a4a' d='M6 9L1 4h10z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: left 12px center;
+  padding-left: 40px;
+}
+
+/* ========================================
+   GRID LAYOUTS
+   ======================================== */
+
+.grid {
+  display: grid;
+  gap: 20px;
+}
+
+.grid-2 {
+  grid-template-columns: repeat(2, 1fr);
+}
+
+.grid-3 {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.grid-4 {
+  grid-template-columns: repeat(4, 1fr);
+}
+
+@media (max-width: 1024px) {
+  .grid-4 { grid-template-columns: repeat(2, 1fr); }
+  .grid-3 { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 640px) {
+  .grid-4,
+  .grid-3,
+  .grid-2 { grid-template-columns: 1fr; }
+  
+  .app-root { padding: 16px; }
+  .app-hero h1 { font-size: 28px; }
+}
+
+/* ========================================
+   PROGRESS & INDICATORS
+   ======================================== */
+
+.progress-bar {
+  height: 24px;
+  background: var(--border-light);
+  border-radius: 12px;
+  overflow: hidden;
+  position: relative;
+}
+
+.progress-fill {
+  height: 100%;
+  background: var(--accent-gold);
+  transition: width 0.3s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--bg-card);
+}
+
+.indicator {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  background: var(--bg-panel);
+  border-radius: 8px;
+  border: 1px solid var(--border-light);
+}
+
+.indicator-icon {
+  font-size: 24px;
+}
+
+.indicator-content {
+  flex: 1;
+}
+
+.indicator-label {
+  font-size: 12px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.indicator-value {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+/* ========================================
+   STATUS & BADGES
+   ======================================== */
+
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 16px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.status-badge.success {
+  background: rgba(45, 122, 62, 0.1);
+  color: var(--status-success);
+}
+
+.status-badge.warning {
+  background: rgba(217, 119, 6, 0.1);
+  color: var(--status-warning);
+}
+
+.status-badge.error {
+  background: rgba(185, 28, 28, 0.1);
+  color: var(--status-error);
+}
+
+/* ========================================
+   LOADING & ANIMATIONS
+   ======================================== */
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.loading {
+  display: inline-block;
+  width: 20px;
+  height: 20px;
+  border: 3px solid var(--border-light);
+  border-top-color: var(--accent-gold);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+.loading-center {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 40px;
+}
+
+/* ========================================
+   TABLES
+   ======================================== */
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.data-table th {
+  background: var(--bg-panel);
+  padding: 12px;
+  text-align: right;
+  font-weight: 600;
+  border-bottom: 2px solid var(--border-light);
+  color: var(--text-secondary);
+}
+
+.data-table td {
+  padding: 12px;
+  border-bottom: 1px solid var(--border-light);
+}
+
+.data-table tr:hover {
+  background: var(--bg-panel);
+}
+
+/* ========================================
+   FOOTER
+   ======================================== */
+
+.app-footer {
+  text-align: center;
+  margin-top: 40px;
+  padding-top: 24px;
+  border-top: 2px solid var(--border-light);
+  color: var(--text-muted);
+  font-size: 13px;
+  letter-spacing: 0.5px;
+}
+
+/* ========================================
+   STANCE CARDS
+   ======================================== */
+
+.stance-card {
+  cursor: pointer;
+  transition: all 0.2s ease;
+  border: 2px solid var(--border-light);
+}
+
+.stance-card:hover {
+  border-color: var(--border-medium);
+  transform: translateY(-2px);
+}
+
+.stance-card.selected {
+  border-color: var(--accent-gold);
+  box-shadow: 0 0 0 3px rgba(201, 169, 97, 0.1);
+}
+
+.stance-card.defensive.selected { border-color: #4B5563; background: rgba(75, 85, 99, 0.05); }
+.stance-card.cooperative.selected { border-color: #059669; background: rgba(5, 150, 105, 0.05); }
+.stance-card.aggressive.selected { border-color: #DC2626; background: rgba(220, 38, 38, 0.05); }
+
+/* ========================================
+   UTILITY CLASSES
+   ======================================== */
+
+.text-center { text-align: center; }
+.text-right { text-align: right; }
+.text-left { text-align: left; }
+
+.mb-0 { margin-bottom: 0; }
+.mb-1 { margin-bottom: 8px; }
+.mb-2 { margin-bottom: 16px; }
+.mb-3 { margin-bottom: 24px; }
+.mb-4 { margin-bottom: 32px; }
+
+.mt-0 { margin-top: 0; }
+.mt-1 { margin-top: 8px; }
+.mt-2 { margin-top: 16px; }
+.mt-3 { margin-top: 24px; }
+.mt-4 { margin-top: 32px; }
+
+.flex { display: flex; }
+.flex-col { flex-direction: column; }
+.flex-wrap { flex-wrap: wrap; }
+.items-center { align-items: center; }
+.justify-center { justify-content: center; }
+.justify-between { justify-content: space-between; }
+.gap-1 { gap: 8px; }
+.gap-2 { gap: 16px; }
+.gap-3 { gap: 24px; }
+
+/* ========================================
+   SESSION INDICATOR
+   ======================================== */
+
+.session-indicator {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  margin-top: 16px;
+  flex-wrap: wrap;
+}
+
+.session-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 500;
+  background: rgba(201, 169, 97, 0.1);
+  color: var(--text-primary);
+  border: 1px solid var(--border-light);
+}
+
+.session-badge strong {
+  font-weight: 700;
+  color: var(--accent-bronze);
+}
+
+/* ========================================
+   STANCE & ACTION CARDS
+   ======================================== */
+
+.stance-card {
+  transition: all 0.2s ease;
+  border: 2px solid var(--border-light);
+}
+
+.stance-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.15);
+}
+
+.stance-card.selected {
+  border-color: var(--accent-gold);
+  background: var(--accent-gold-light);
+  box-shadow: 0 4px 12px rgba(201, 169, 97, 0.3);
+}
+
+.stance-card.defensive {
+  background: linear-gradient(135deg, rgba(75, 85, 99, 0.05) 0%, rgba(75, 85, 99, 0.02) 100%);
+}
+
+.stance-card.cooperative {
+  background: linear-gradient(135deg, rgba(5, 150, 105, 0.05) 0%, rgba(5, 150, 105, 0.02) 100%);
+}
+
+.stance-card.aggressive {
+  background: linear-gradient(135deg, rgba(220, 38, 38, 0.05) 0%, rgba(220, 38, 38, 0.02) 100%);
+}

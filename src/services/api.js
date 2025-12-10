@@ -1,0 +1,89 @@
+// Victoria Game API Service
+// Communicates with Google Apps Script backend
+
+// TODO: Replace with your deployed Google Apps Script URL
+const API_URL = import.meta.env.VITE_API_URL || 'https://script.google.com/macros/s/AKfycbxd57JgN2-sP5tNWDemCujN3hPnwLrVRvWaNnNoiSPfqRUKPns1Kp1M1TupDUUCZ4WW/exec';
+
+/**
+ * Make a POST request to the backend
+ */
+async function apiRequest(payload) {
+  try {
+    const response = await fetch(`${API_URL}?${new URLSearchParams(payload)}`);
+
+    const data = await response.json();
+    return data;
+  } catch (error) {
+    console.error('API Request Error:', error);
+    return { error: 'خطا در اتصال به سرور' };
+  }
+}
+
+/**
+ * Create a new game
+ * @returns {Promise<{success: boolean, gameCode: string} | {error: string}>}
+ */
+export async function createGame() {
+  return apiRequest({ action: 'createGame' });
+}
+
+/**
+ * Get the current state of a game
+ * @param {string} gameCode - The game identifier
+ * @returns {Promise<{success: boolean, state: object} | {error: string}>}
+ */
+export async function getGameState(gameCode) {
+  return apiRequest({
+    action: 'getGameState',
+    gameCode,
+  });
+}
+
+/**
+ * Submit a player's stance for the current round
+ * @param {string} gameCode - The game identifier
+ * @param {string} faction - Player's faction
+ * @param {string} stance - Selected stance (defensive/cooperative/aggressive)
+ * @param {string} target - Target faction
+ * @returns {Promise<{success: boolean, message: string} | {error: string}>}
+ */
+export async function submitStance(gameCode, faction, stance, target) {
+  return apiRequest({
+    action: 'submitStance',
+    gameCode,
+    faction,
+    stance,
+    target,
+  });
+}
+
+/**
+ * Submit a player's action for the current round
+ * @param {string} gameCode - The game identifier
+ * @param {string} faction - Player's faction
+ * @param {string} actionType - Action type (build/pressure/influence)
+ * @returns {Promise<{success: boolean, message: string} | {error: string}>}
+ */
+export async function submitAction(gameCode, faction, actionType) {
+  return apiRequest({
+    action: 'submitAction',
+    gameCode,
+    faction,
+    actionType,
+  });
+}
+
+/**
+ * Get submission status for current round
+ * @param {string} gameCode - The game identifier
+ * @returns {Promise<{success: boolean, stancesSubmitted: string[], actionsSubmitted: string[], allSubmitted: boolean} | {error: string}>}
+ */
+export async function getSubmissionStatus(gameCode) {
+  return apiRequest({
+    action: 'getSubmissionStatus',
+    gameCode,
+  });
+}
+
+// Export API URL for configuration display
+export { API_URL };
