@@ -1,6 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
-
-const API_URL = import.meta.env.VITE_API_URL || 'https://script.google.com/macros/s/AKfycbxd57JgN2-sP5tNWDemCujN3hPnwLrVRvWaNnNoiSPfqRUKPns1Kp1M1TupDUUCZ4WW/exec';
+import { getGameState, getStanceStatus, getSubmissionStatus, getAvailableOptions } from '../services/api';
 
 /**
  * Hook to manage game state with auto-refresh
@@ -12,19 +11,15 @@ export function useGameState(gameCode) {
 
   const refresh = useCallback(async (isInitial = false) => {
     if (!gameCode) return;
-    
+
     // Only show loading spinner on initial load
     if (isInitial) {
       setLoading(true);
     }
-    
+
     try {
-      const response = await fetch(`${API_URL}?${new URLSearchParams({
-        action: 'getGameState',
-        gameCode,
-      })}`);
-      const result = await response.json();
-      
+      const result = await getGameState(gameCode);
+
       if (result.success) {
         setState(result.state);
         setError(null);
@@ -46,11 +41,43 @@ export function useGameState(gameCode) {
     return () => clearInterval(interval);
   }, [refresh]);
 
-  return { state, loading, error, refresh: () => refresh(false) };
+  return { state, loading, error, refresh: () => refresh(false), setState };
 }
 
 /**
- * Hook to manage submission status with polling
+ * Hook to manage stance submission status with polling
+ */
+export function useStanceStatus(gameCode, enabled = true) {
+  const [status, setStatus] = useState(null);
+  const [loading, setLoading] = useState(false);
+
+  const refresh = useCallback(async () => {
+    if (!gameCode || !enabled) return;
+
+    try {
+      const result = await getStanceStatus(gameCode);
+
+      if (result.success) {
+        setStatus(result);
+      }
+    } catch (err) {
+      console.error('Error fetching stance status:', err);
+    }
+  }, [gameCode, enabled]);
+
+  useEffect(() => {
+    if (!enabled) return;
+
+    refresh();
+    const interval = setInterval(refresh, 5000);
+    return () => clearInterval(interval);
+  }, [refresh, enabled]);
+
+  return { status, loading, refresh };
+}
+
+/**
+ * Hook to manage action submission status with polling
  */
 export function useSubmissionStatus(gameCode, enabled = true) {
   const [status, setStatus] = useState(null);
@@ -58,14 +85,10 @@ export function useSubmissionStatus(gameCode, enabled = true) {
 
   const refresh = useCallback(async () => {
     if (!gameCode || !enabled) return;
-    
+
     try {
-      const response = await fetch(`${API_URL}?${new URLSearchParams({
-        action: 'getSubmissionStatus',
-        gameCode,
-      })}`);
-      const result = await response.json();
-      
+      const result = await getSubmissionStatus(gameCode);
+
       if (result.success) {
         setStatus(result);
       }
@@ -76,11 +99,43 @@ export function useSubmissionStatus(gameCode, enabled = true) {
 
   useEffect(() => {
     if (!enabled) return;
-    
+
     refresh();
     const interval = setInterval(refresh, 5000);
     return () => clearInterval(interval);
   }, [refresh, enabled]);
 
   return { status, loading, refresh };
+}
+
+/**
+ * Hook to get available options for a faction (considering restrictions)
+ */
+export function useAvailableOptions(gameCode, faction, enabled = true) {
+  const [options, setOptions] = useState(null);
+  const [loading, setLoading] = useState(false);
+
+  const refresh = useCallback(async () => {
+    if (!gameCode || !faction || !enabled) return;
+
+    try {
+      const result = await getAvailableOptions(gameCode, faction);
+
+      if (result.success) {
+        setOptions(result);
+      }
+    } catch (err) {
+      console.error('Error fetching available options:', err);
+    }
+  }, [gameCode, faction, enabled]);
+
+  useEffect(() => {
+    if (!enabled) return;
+
+    refresh();
+    const interval = setInterval(refresh, 5000);
+    return () => clearInterval(interval);
+  }, [refresh, enabled]);
+
+  return { options, loading, refresh };
 }

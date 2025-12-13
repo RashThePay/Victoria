@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { CLASSES, formatNumber } from '../data/gameData';
+import { CLASSES, formatNumber, formatPercent } from '../data/gameData';
 
 export default function PopulationDisplay({ gameState }) {
   const [showDetails, setShowDetails] = useState(false);
@@ -17,53 +17,60 @@ export default function PopulationDisplay({ gameState }) {
   }));
 
   // Sort by political power
-  const sortedClasses = [...classesData].sort((a, b) => b.politicalPower - a.politicalPower);
+  const sortedClasses = [...classesData].sort((a, b) => b.perCapita - a.perCapita);
 
   return (
-    <div className="panel">
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
-        <h3 style={{ margin: 0 }}>طبقات اجتماعی</h3>
+    <div className="panel" style={{gridRow: "span 1 / span 2"}}>
+      <div className="panel-header">
+        <h3 className="panel-title">👥 طبقات اجتماعی</h3>
         <button
-          className="btn"
+          className="btn btn-sm"
           onClick={() => setShowDetails(!showDetails)}
-          style={{ padding: '6px 12px', fontSize: '13px' }}
+          style={{ padding: '4px 10px', fontSize: '12px' }}
         >
-          {showDetails ? '📊 نمای خلاصه' : '🔍 جزئیات کامل'}
+          {showDetails ? '📊' : '🔍'}
         </button>
       </div>
 
       {!showDetails ? (
         // Summary View
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
           {sortedClasses.map((classData) => {
             const percentage = (classData.population / totalPopulation) * 100;
-            
+
             return (
-              <div key={classData.id} className="card" style={{ padding: '10px' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <span style={{ fontSize: '20px' }}>{classData.icon}</span>
-                    <span style={{ fontWeight: 600 }}>{classData.name}</span>
-                  </div>
-                  <div style={{ textAlign: 'left', direction: 'ltr' }}>
-                    <div style={{ fontWeight: 700 }}>
-                      {formatNumber(classData.population)}
-                    </div>
-                    <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
-                      {percentage.toFixed(1)}%
-                    </div>
+              <div
+                key={classData.id}
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '10px',
+                  padding: '6px 0'
+                }}
+              >
+                <span style={{ fontSize: '16px' }}>{classData.icon}</span>
+                <span style={{ fontSize: '13px', fontWeight: 600, minWidth: '80px' }}>{classData.name}</span>
+
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  <div style={{
+                    height: '6px',
+                    background: 'var(--border-light)',
+                    borderRadius: '3px',
+                    overflow: 'hidden'
+                  }}>
+                    <div
+                      style={{
+                        width: `${percentage}%`,
+                        height: '100%',
+                        background: 'var(--accent-gold)',
+                        borderRadius: '3px',
+                      }}
+                    ></div>
                   </div>
                 </div>
-                
-                <div className="progress-bar" style={{ height: '6px' }}>
-                  <div
-                    style={{
-                      width: `${percentage}%`,
-                      height: '100%',
-                      background: 'var(--accent-gold)',
-                      borderRadius: '12px',
-                    }}
-                  ></div>
+
+                <div style={{ fontSize: '13px', fontWeight: 700, minWidth: '60px', textAlign: 'left', direction: 'ltr' }}>
+                  {formatNumber(classData.population)}
                 </div>
               </div>
             );
@@ -90,24 +97,24 @@ export default function PopulationDisplay({ gameState }) {
                       <span style={{ fontWeight: 600 }}>{classData.name}</span>
                     </div>
                   </td>
-                  <td style={{ padding: '12px', textAlign: 'center', fontFamily: 'monospace' }}>
+                  <td style={{ padding: '12px', textAlign: 'center', }}>
                     {formatNumber(classData.population)}
                   </td>
-                  <td style={{ padding: '12px', textAlign: 'center', fontFamily: 'monospace' }}>
+                  <td style={{ padding: '12px', textAlign: 'center', }}>
                     {formatNumber(classData.perCapita)}
                   </td>
-                  <td style={{ padding: '12px', textAlign: 'center', fontWeight: 700, fontFamily: 'monospace' }}>
+                  <td style={{ padding: '12px', textAlign: 'center', fontWeight: 700,  }}>
                     {formatNumber(classData.politicalPower)}
                   </td>
                 </tr>
               ))}
               <tr style={{ background: 'var(--bg-panel)', fontWeight: 700 }}>
                 <td style={{ padding: '12px' }}>مجموع</td>
-                <td style={{ padding: '12px', textAlign: 'center', fontFamily: 'monospace' }}>
+                <td style={{ padding: '12px', textAlign: 'center', }}>
                   {formatNumber(totalPopulation)}
                 </td>
                 <td style={{ padding: '12px', textAlign: 'center' }}>—</td>
-                <td style={{ padding: '12px', textAlign: 'center', fontFamily: 'monospace' }}>
+                <td style={{ padding: '12px', textAlign: 'center', fontFamily: '' }}>
                   {formatNumber(sortedClasses.reduce((sum, c) => sum + c.politicalPower, 0))}
                 </td>
               </tr>
@@ -116,11 +123,6 @@ export default function PopulationDisplay({ gameState }) {
         </div>
       )}
 
-      <div className="card mt-2" style={{ background: 'var(--bg-panel)' }}>
-        <div style={{ fontSize: '13px', color: 'var(--text-secondary)' }}>
-          💡 <strong>قدرت کل:</strong> جمعیت × قدرت سیاسی سرانه = قدرت سیاسی کل طبقه
-        </div>
-      </div>
     </div>
   );
 }

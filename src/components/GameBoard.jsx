@@ -1,35 +1,41 @@
 import React, { useState, useEffect } from 'react';
-import { submitStance, submitAction } from '../services/api';
-import { getFaction, formatNumber, GOVERNMENTS } from '../data/gameData';
-import { useGameState, useSubmissionStatus } from '../hooks/useGameState';
+import { formatNumber, getFaction } from '../data/gameData';
+import { useGameState, useStanceStatus, useSubmissionStatus } from '../hooks/useGameState';
 import StanceSelection from './StanceSelection';
-import StanceResults from './StanceResults';
 import ActionSelection from './ActionSelection';
 import InfluenceDisplay from './InfluenceDisplay';
-import IndicatorsDisplay from './IndicatorsDisplay';
 import PopulationDisplay from './PopulationDisplay';
+import FactionSupportChart from './FactionSupportChart';
+import ScoreBoard from './ScoreBoard';
+import RoundResults from './RoundResults';
+import RoundHistory from './RoundHistory';
+import QuickFactionSelect from './QuickFactionSelect';
+import StorageService from '../services/storage';
 
 export default function GameBoard({ gameCode, faction, onBack }) {
   const { state: gameState, loading, error, refresh } = useGameState(gameCode);
-  const { status: submissionStatus, refresh: refreshStatus } = useSubmissionStatus(gameCode, true);
-  const [autoRefresh, setAutoRefresh] = useState(true);
+  const { status: stanceStatus, refresh: refreshStance } = useStanceStatus(gameCode, true);
+  const { status: actionStatus, refresh: refreshAction } = useSubmissionStatus(gameCode, true);
+  const [showRoundResult, setShowRoundResult] = useState(false);
 
   const factionData = getFaction(faction);
 
+  // Show round results when lastRoundResult is available
+  useEffect(() => {
+    if (gameState?.lastRoundResult && gameState.lastRoundResult.round === gameState.round - 1) {
+      setShowRoundResult(true);
+    }
+  }, [gameState?.lastRoundResult, gameState?.round]);
+
   // Determine current phase
   const getCurrentPhase = () => {
-    if (!gameState || !submissionStatus) return 'loading';
-    
-    // Check if all stances submitted
-    const allStancesSubmitted = submissionStatus.submittedStances?.length === 6;
-    
-    // Check if all actions submitted
-    const allActionsSubmitted = submissionStatus.submittedActions?.length === 6;
-    
-    // Check if current player submitted
-    const hasSubmittedStance = submissionStatus.submittedStances?.includes(faction);
-    const hasSubmittedAction = submissionStatus.submittedActions?.includes(faction);
-    
+    if (!gameState || !stanceStatus || !actionStatus) return 'loading';
+
+    const hasSubmittedStance = stanceStatus.submitted?.includes(faction);
+    const allStancesSubmitted = stanceStatus.allSubmitted;
+    const hasSubmittedAction = actionStatus.submitted?.includes(faction);
+    const allActionsSubmitted = actionStatus.allSubmitted;
+
     if (!allStancesSubmitted) {
       return hasSubmittedStance ? 'waiting_stances' : 'submit_stance';
     } else if (!allActionsSubmitted) {
@@ -41,52 +47,23 @@ export default function GameBoard({ gameCode, faction, onBack }) {
 
   const phase = getCurrentPhase();
 
-  // Calculate action level for current faction
-  const calculateActionLevel = () => {
-    if (!gameState?.stances) return 'normal';
-    
-    const stances = gameState.stances;
-    const factionStance = stances[faction];
-    if (!factionStance) return 'normal';
-
-    let level = 1; // normal = 1
-
-    // Self boost from aggressive stance
-    if (factionStance.stance === 'aggressive') {
-      level += 1;
-    }
-
-    // Check who targeted this faction
-    Object.entries(stances).forEach(([otherFaction, otherStance]) => {
-      if (otherStance.target === faction) {
-        if (otherStance.stance === 'aggressive' && factionStance.stance !== 'defensive') {
-          level -= 1; // weakened (unless defensive)
-        } else if (otherStance.stance === 'cooperative') {
-          // Check mutual cooperation
-          if (factionStance.target === otherFaction && factionStance.stance === 'cooperative') {
-            level += 2; // mutual cooperation
-          } else if (factionStance.stance !== 'defensive') {
-            level += 1; // one-way cooperation (unless defensive)
-          }
-        }
-      }
-    });
-
-    // Convert level to string
-    if (level <= 0) return 'limited';
-    if (level === 1) return 'normal';
-    if (level === 2) return 'powered';
-    return 'super';
+  // Get action level from backend (calculated in getStanceStatus)
+  const getActionLevelDisplay = (level) => {
+    if (level === 'limited') return { text: '⚠️ محدود', color: '#dc2626' };
+    if (level === 'normal') return { text: '✓ عادی', color: '#6b5a4a' };
+    if (level === 'boosted') return { text: '⚡ قدرتی', color: '#f59e0b' };
+    if (level === 'super') return { text: '🔥 فوق‌قدرتی', color: '#10b981' };
+    return { text: '✓ عادی', color: '#6b5a4a' };
   };
 
   // Handle stance submission
   const handleStanceSubmit = async (stance, target) => {
     try {
+      const { submitStance } = await import('../services/api');
       const response = await submitStance(gameCode, faction, stance, target);
       if (response.success) {
-        // Wait a bit for backend to update
         setTimeout(async () => {
-          await Promise.all([refresh(), refreshStatus()]);
+          await Promise.all([refresh(), refreshStance()]);
         }, 500);
       } else {
         throw new Error(response.error);
@@ -97,13 +74,13 @@ export default function GameBoard({ gameCode, faction, onBack }) {
   };
 
   // Handle action submission
-  const handleActionSubmit = async (actionType) => {
+  const handleActionSubmit = async (actionType, useSpecial = false) => {
     try {
-      const response = await submitAction(gameCode, faction, actionType);
+      const { submitAction } = await import('../services/api');
+      const response = await submitAction(gameCode, faction, actionType, useSpecial);
       if (response.success) {
-        // Wait a bit for backend to update
         setTimeout(async () => {
-          await Promise.all([refresh(), refreshStatus()]);
+          await Promise.all([refresh(), refreshAction()]);
         }, 500);
       } else {
         throw new Error(response.error);
@@ -139,85 +116,100 @@ export default function GameBoard({ gameCode, faction, onBack }) {
 
   if (!gameState) return null;
 
-  const government = GOVERNMENTS[gameState.government];
+  // Check if game is complete
+  if (gameState.round > 7 || gameState.gameEnded) {
+    return (
+      <div className="panel">
+        <div className="panel-header">
+          <h2 className="panel-title">🏆 پایان بازی</h2>
+        </div>
+
+        <div className="card mb-3" style={{ textAlign: 'center', padding: '32px' }}>
+          <div style={{ fontSize: '48px', marginBottom: '16px' }}>🎉</div>
+          <h3 style={{ fontSize: '24px', marginBottom: '16px' }}>برنده: {getFaction(gameState.winner)?.name}</h3>
+
+          <div className="mb-3">
+            <h4 style={{ fontSize: '18px', marginBottom: '12px' }}>امتیازات نهایی</h4>
+            <div className="grid grid-3">
+              {Object.entries(gameState.scores || {}).map(([fac, score]) => (
+                <div key={fac} className={`card ${fac}`} style={{ padding: '16px' }}>
+                  <div className="faction-name">{getFaction(fac)?.name}</div>
+                  <div style={{ fontSize: '24px', fontWeight: 700, marginTop: '8px' }}>
+                    {score} امتیاز
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        <button className="btn" onClick={onBack}>
+          بازگشت به لابی
+        </button>
+      </div>
+    );
+  }
+
+  // Handle continuing after viewing round results
+  const handleContinueFromResults = () => {
+    setShowRoundResult(false);
+  };
+
+  // Show round results modal
+  if (showRoundResult && gameState?.lastRoundResult) {
+    return (
+      <div className="game-container">
+        <RoundResults
+          roundData={gameState.lastRoundResult}
+          onContinue={handleContinueFromResults}
+        />
+      </div>
+    );
+  }
 
   return (
     <div>
-      {/* Header with Game Info */}
+      {/* Header */}
       <div className="panel">
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '16px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
-            <div className="faction-icon" style={{ background: factionData.color + '22', width: '56px', height: '56px', fontSize: '36px' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+            <div style={{
+              width: '40px',
+              height: '40px',
+              fontSize: '24px',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              background: factionData.color + '22',
+              borderRadius: '50%'
+            }}>
               {factionData.icon}
             </div>
             <div>
-              <h2 style={{ margin: 0, color: factionData.color }}>{factionData.name}</h2>
-              <p style={{ margin: 0, color: 'var(--text-secondary)' }}>{factionData.description}</p>
+              <h2 style={{ fontSize: '18px', fontWeight: 700, marginBottom: '2px' }}>
+                {factionData.name}
+              </h2>
+              <p style={{ fontSize: '12px', color: 'var(--text-secondary)' }}>
+                دور {formatNumber(gameState.round)}/۷
+              </p>
             </div>
           </div>
-
-          <div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
-            <div className="status-badge" style={{ background: government.icon === '👑' ? 'var(--landlords-light)' : 'var(--bg-panel)' }}>
-              {government.icon} {government.name}
-            </div>
-            <div className="status-badge" style={{ background: 'var(--accent-gold)', color: 'white' }}>
-              دور {formatNumber(gameState.round)} از ۷
-            </div>
-            <div className="panel-badge">
-              کد: {gameCode}
-            </div>
-          </div>
+          <button className="btn btn-sm" onClick={onBack} style={{ padding: '6px 12px', fontSize: '13px' }}>
+            خروج
+          </button>
         </div>
       </div>
+      <div className="game-container">
 
-      {/* Phase Status Banner */}
-      {submissionStatus && (
-        <div className="panel" style={{ 
-          background: phase === 'waiting_stances' || phase === 'waiting_actions' ? 'rgba(5, 150, 105, 0.1)' : 
-                     phase === 'round_complete' ? 'rgba(201, 169, 97, 0.1)' : 'rgba(217, 119, 6, 0.1)' 
-        }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <div>
-              <div style={{ fontSize: '18px', fontWeight: 600, marginBottom: '4px' }}>
-                {phase === 'submit_stance' && '🎯 لطفاً موضع خود را انتخاب کنید'}
-                {phase === 'waiting_stances' && '✅ موضع شما ثبت شد - در انتظار دیگران...'}
-                {phase === 'submit_action' && '⚡ لطفاً اقدام خود را انتخاب کنید'}
-                {phase === 'waiting_actions' && '✅ اقدام شما ثبت شد - در انتظار دیگران...'}
-                {phase === 'round_complete' && '🎉 دور کامل شد!'}
-              </div>
-              <div style={{ color: 'var(--text-secondary)' }}>
-                {phase.includes('stance') || phase === 'submit_stance' ? (
-                  <>{(submissionStatus.submittedStances?.length || 0).toLocaleString("fa-IR")} از ۶ موضع ثبت شده</>
-                ) : (
-                  <>{(submissionStatus.submittedActions?.length || 0).toLocaleString("fa-IR")} از ۶ اقدام ثبت شده</>
-                )}
-              </div>
-            </div>
-          </div>
+        {/* ScoreBoard */}
+        <ScoreBoard gameState={gameState} currentFaction={faction} />
 
-          {/* Progress Bar */}
-          <div className="progress-bar mt-2">
-            <div
-              className="progress-fill"
-              style={{ 
-                width: phase.includes('stance') || phase === 'submit_stance' ? 
-                  `${((submissionStatus.submittedStances?.length || 0) / 6) * 100}%` :
-                  `${((submissionStatus.submittedActions?.length || 0) / 6) * 100}%`
-              }}
-            >
-              {phase.includes('stance') || phase === 'submit_stance' ? 
-                `${submissionStatus.submittedStances?.length || 0}/۶` :
-                `${submissionStatus.submittedActions?.length || 0}/۶`
-              }
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Main Content Area */}
-      <div className="grid grid-2">
-        {/* Left Column - Phase-specific content */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+        {/* Round History */}
+        <RoundHistory gameState={gameState} />
+        <QuickFactionSelect onSelectFaction={StorageService.saveFaction}/>
+        {/* Main Content */}
+        <div className="game-board">
+          {/* Phase Display */}
           {phase === 'submit_stance' && (
             <StanceSelection
               gameCode={gameCode}
@@ -229,135 +221,182 @@ export default function GameBoard({ gameCode, faction, onBack }) {
 
           {phase === 'waiting_stances' && (
             <div className="panel">
-              <div style={{ textAlign: 'center', padding: '40px 20px' }}>
-                <div style={{ fontSize: '48px', marginBottom: '16px' }}>⏳</div>
-                <h3 style={{ marginBottom: '8px' }}>در انتظار سایر بازیکنان</h3>
-                <p style={{ color: 'var(--text-secondary)' }}>
-                  پس از ثبت موضع همه بازیکنان، نتایج نمایش داده می‌شود
-                </p>
+              <div className="panel-header">
+                <h2 className="panel-title">⏳ در انتظار سایر بازیکنان</h2>
+              </div>
+              <div className="card" style={{ padding: '20px' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '16px', marginBottom: '12px' }}>
+                  <div style={{ fontSize: '32px' }}>⏱️</div>
+                  <div style={{ flex: 1 }}>
+                    <p style={{ fontSize: '15px', fontWeight: 600, marginBottom: '4px' }}>
+                      موضع شما ثبت شد
+                    </p>
+                    <p style={{ fontSize: '13px', color: 'var(--text-secondary)' }}>
+                      {formatNumber(stanceStatus?.submitted?.length || 0)} از ۶ بازیکن آماده‌اند
+                    </p>
+                  </div>
+                </div>
+                {stanceStatus && (
+                  <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
+                    {stanceStatus.submitted?.map(fac => (
+                      <span key={fac} className={`panel-badge ${fac}`} style={{ fontSize: '11px', padding: '3px 8px' }}>
+                        {getFaction(fac)?.icon}
+                      </span>
+                    ))}
+                  </div>
+                )}
               </div>
             </div>
           )}
 
-          {(phase === 'submit_action' || phase === 'waiting_actions') && gameState.stances && (
+          {phase === 'submit_action' && stanceStatus?.stances && (
             <>
-              <StanceResults 
-                stances={gameState.stances}
-                currentFaction={faction}
-              />
-              
-              {phase === 'submit_action' && (
-                <ActionSelection
-                  gameCode={gameCode}
-                  faction={faction}
-                  actionLevel={calculateActionLevel()}
-                  onSubmit={handleActionSubmit}
-                  disabled={false}
-                />
-              )}
+              {/* Show Revealed Stances with Action Levels */}
+              <div className="panel mb-3">
+                <div className="panel-header">
+                  <h2 className="panel-title">📊 موضع‌ها</h2>
+                </div>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                  {Object.entries(stanceStatus.stances).map(([fac, { stance, target }]) => {
+                    const actionLevel = stanceStatus.actionLevels?.[fac] || 'normal';
+                    const levelDisplay = getActionLevelDisplay(actionLevel);
 
-              {phase === 'waiting_actions' && (
-                <div className="panel">
-                  <div style={{ textAlign: 'center', padding: '40px 20px' }}>
-                    <div style={{ fontSize: '48px', marginBottom: '16px' }}>⏳</div>
-                    <h3 style={{ marginBottom: '8px' }}>در انتظار سایر بازیکنان</h3>
-                    <p style={{ color: 'var(--text-secondary)' }}>
-                      پس از ثبت اقدام همه بازیکنان، نتایج محاسبه می‌شود
+                    return (
+                      <div
+                        key={fac}
+                        style={{
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: '10px',
+                          padding: '8px',
+                          background: fac === faction ? getFaction(fac).color + '11' : 'var(--bg-card)',
+                          borderRadius: '6px',
+                          border: fac === faction ? `1px solid ${getFaction(fac).color}` : '1px solid var(--border-light)'
+                        }}
+                      >
+                        <div style={{
+                          width: '28px',
+                          height: '28px',
+                          fontSize: '18px',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          background: getFaction(fac).color + '22',
+                          borderRadius: '50%',
+                          flexShrink: 0
+                        }}>
+                          {getFaction(fac)?.icon}
+                        </div>
+
+                        <div style={{ flex: 1, minWidth: 0, fontSize: '12px' }}>
+                          <div style={{ fontWeight: 600, marginBottom: '2px', fontSize: '13px' }}>
+                            {getFaction(fac)?.name}
+                          </div>
+                          <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', fontSize: '11px', color: 'var(--text-secondary)' }}>
+                            <span>{stance === 'defensive' ? '🛡️ دفاعی' : stance === 'cooperative' ? '🤝 همکاری' : '⚔️ تهاجمی'}</span>
+                            <span>→</span>
+                            <span>{getFaction(target)?.icon} {getFaction(target)?.name}</span>
+                          </div>
+                        </div>
+
+                        {/* Action Level Badge */}
+                        <div style={{
+                          padding: '3px 8px',
+                          background: levelDisplay.color + '22',
+                          borderRadius: '3px',
+                          fontSize: '10px',
+                          fontWeight: 600,
+                          color: levelDisplay.color,
+                          border: `1px solid ${levelDisplay.color}44`,
+                          whiteSpace: 'nowrap',
+                          flexShrink: 0
+                        }}>
+                          {levelDisplay.text}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Action Selection */}
+              <ActionSelection
+                gameCode={gameCode}
+                faction={faction}
+                actionLevel={stanceStatus.actionLevels?.[faction] || 'normal'}
+                gameState={gameState}
+                onSubmit={handleActionSubmit}
+                disabled={false}
+              />
+            </>
+          )}
+
+          {phase === 'waiting_actions' && (
+            <div className="panel">
+              <div className="panel-header">
+                <h2 className="panel-title">⏳ در انتظار سایر بازیکنان</h2>
+              </div>
+              <div className="card" style={{ padding: '20px' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '16px', marginBottom: '12px' }}>
+                  <div style={{ fontSize: '32px' }}>⏱️</div>
+                  <div style={{ flex: 1 }}>
+                    <p style={{ fontSize: '15px', fontWeight: 600, marginBottom: '4px' }}>
+                      اقدام شما ثبت شد
+                    </p>
+                    <p style={{ fontSize: '13px', color: 'var(--text-secondary)' }}>
+                      {formatNumber(actionStatus?.submitted?.length || 0)} از ۶ بازیکن آماده‌اند
                     </p>
                   </div>
                 </div>
-              )}
-            </>
+                {actionStatus && (
+                  <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
+                    {actionStatus.submitted?.map(fac => (
+                      <span key={fac} className={`panel-badge ${fac}`} style={{ fontSize: '11px', padding: '3px 8px' }}>
+                        {getFaction(fac)?.icon}
+                      </span>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
           )}
 
           {phase === 'round_complete' && (
             <div className="panel">
-              <div style={{ textAlign: 'center', padding: '40px 20px' }}>
-                <div style={{ fontSize: '64px', marginBottom: '16px' }}>🎊</div>
-                <h2 style={{ marginBottom: '8px' }}>دور تمام شد!</h2>
-                <p style={{ color: 'var(--text-secondary)', marginBottom: '24px' }}>
-                  نتایج در حال محاسبه است...
-                </p>
-                <button 
-                  className="btn btn-primary"
-                  onClick={() => {
-                    refresh();
-                    refreshStatus();
-                  }}
-                >
-                  🔄 بررسی وضعیت
-                </button>
+              <div className="panel-header">
+                <h2 className="panel-title">✅ دور در حال اجرا</h2>
+              </div>
+              <div className="card" style={{ padding: '20px' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
+                  <div style={{ fontSize: '32px' }}>⚙️</div>
+                  <div style={{ flex: 1 }}>
+                    <p style={{ fontSize: '15px', fontWeight: 600, marginBottom: '4px' }}>
+                      همه اقدامات ثبت شد
+                    </p>
+                    <p style={{ fontSize: '13px', color: 'var(--text-secondary)' }}>
+                      دور در حال اجرا است...
+                    </p>
+                  </div>
+                </div>
               </div>
             </div>
           )}
-
-          {/* Indicators */}
-          <IndicatorsDisplay gameState={gameState} />
         </div>
-
-        {/* Right Column - Always visible info */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-          {/* Influence Display */}
-          <InfluenceDisplay 
-            gameState={gameState} 
-            currentFaction={faction}
-          />
-
-          {/* Population Display */}
+        {/* Influence Display */}
+        {gameState.influence && (
+          <InfluenceDisplay gameState={gameState} currentFaction={faction} />
+        )}
+        {/* Faction Support Chart */}
+        {gameState.populations && gameState.alignments && (
+          <FactionSupportChart gameState={gameState} />
+        )}
+        {/* Population Display */}
+        {gameState.populations && (
           <PopulationDisplay gameState={gameState} />
+        )}
 
-          {/* Scores Display */}
-          <div className="panel">
-            <h3 className="mb-2">امتیازات جناح‌ها</h3>
-            <div className="grid grid-3">
-              {Object.entries(gameState.scores || {}).map(([factionId, score]) => {
-                const f = getFaction(factionId);
-                return (
-                  <div key={factionId} className="indicator">
-                    <div className="indicator-icon" style={{ fontSize: '28px' }}>
-                      {f.icon}
-                    </div>
-                    <div className="indicator-content">
-                      <div className="indicator-label">{f.name}</div>
-                      <div className={`indicator-value ${factionId}`}>
-                        {formatNumber(score || 0)}
-                      </div>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        </div>
       </div>
 
-      {/* Controls */}
-      <div className="panel">
-        <div className="btn-group" style={{ justifyContent: 'space-between' }}>
-          <button className="btn" onClick={onBack}>
-            ← خروج از بازی
-          </button>
-
-          <div className="btn-group">
-            <button
-              className="btn"
-              onClick={() => {
-                refresh();
-                refreshStatus();
-              }}
-            >
-              🔄 به‌روزرسانی
-            </button>
-            
-            <button
-              className={`btn ${autoRefresh ? 'btn-primary' : ''}`}
-              onClick={() => setAutoRefresh(!autoRefresh)}
-            >
-              {autoRefresh ? '⏸️ توقف خودکار' : '▶️ به‌روزرسانی خودکار'}
-            </button>
-          </div>
-        </div>
-      </div>
     </div>
   );
 }

@@ -1,43 +1,44 @@
-// Victoria Game Data Constants
+import { I } from "../components/Icon";
 
+// Victoria Game Data Constants
 export const FACTIONS = {
   landlords: {
     id: 'landlords',
     name: 'اربابان',
     description: 'اشراف فئودال',
-    icon: '👑',
-    color: '#8B4789',
-    initialInfluence: 24,
+    icon: I('landowners'),
+    color: '#56478b',
+    initialInfluence: 25,
   },
   devout: {
     id: 'devout',
     name: 'مذهبیون',
     description: 'نهاد روحانیان',
-    icon: '⛪',
-    color: '#20B2AA',
-    initialInfluence: 26,
+    icon: I('devout'),
+    color: '#20b290',
+    initialInfluence: 24,
   },
   military: {
     id: 'military',
     name: 'نظامیان',
     description: 'نیروهای مسلح',
-    icon: '🪖',
-    color: '#8B4513',
+    icon: I('armed_forces'),
+    color: '#8b7713',
     initialInfluence: 18,
   },
   capitalists: {
     id: 'capitalists',
     name: 'سرمایه‌داران',
     description: 'بورژوازی تاجران',
-    icon: '💰',
+    icon: I('industrialists'),
     color: '#FF8C00',
-    initialInfluence: 16,
+    initialInfluence: 14,
   },
   intellectuals: {
     id: 'intellectuals',
     name: 'روشنفکران',
-    description: 'اصلاح‌طلبان',
-    icon: '📚',
+    description: 'تحصیل‌کردگان اصلاح‌طلب',
+    icon: I('intelligensia'),
     color: '#FFD700',
     initialInfluence: 10,
   },
@@ -45,9 +46,9 @@ export const FACTIONS = {
     id: 'workers',
     name: 'اتحادیه کارگران',
     description: 'جنبش کارگری',
-    icon: '🔨',
+    icon: I('trade_unions'),
     color: '#DC143C',
-    initialInfluence: 6,
+    initialInfluence: 9,
   },
 };
 
@@ -56,21 +57,27 @@ export const STANCES = {
     id: 'defensive',
     name: 'دفاعی',
     icon: '🛡️',
-    description: 'اقدامات شما عادی می‌مانند و مصون از تضعیف یا تقویت هستند',
+    description: 'محافظت از خود',
+    selfEffect: 'اقدامات شما عادی می‌ماند و مقابل تضعیف/تقویت مصون است',
+    targetEffect: 'تضعیف/تقویت روی هدف خنثی می‌شود (مگر با همکاری نرم شوید)',
     color: '#4B5563',
   },
   cooperative: {
     id: 'cooperative',
     name: 'همکاری',
     icon: '🤝',
-    description: 'اقدامات هدف شما یک سطح تقویت می‌شود',
+    description: 'کمک به دیگران',
+    selfEffect: 'بدون تغییر بر خود',
+    targetEffect: 'اقدامات هدف ۱ سطح تقویت می‌شود (همکاری متقابل = ۲ سطح)',
     color: '#059669',
   },
   aggressive: {
     id: 'aggressive',
     name: 'تهاجمی',
     icon: '⚔️',
-    description: 'اقدامات شما یک سطح تقویت و اقدامات هدف یک سطح تضعیف می‌شود',
+    description: 'حمله به رقبا',
+    selfEffect: 'اقدامات شما ۱ سطح تقویت می‌شود',
+    targetEffect: 'اقدامات هدف ۱ سطح تضعیف می‌شود',
     color: '#DC2626',
   },
 };
@@ -99,105 +106,240 @@ export const ACTION_TYPES = {
 export const ACTIONS_BY_FACTION = {
   landlords: {
     build: {
+      type: 'build',
       name: 'محصورسازی',
       icon: '🌾',
-      description: 'کشاورزان +30k، قدرت سیاسی اشراف +10',
+      effects: [
+        'کشاورزان +۵۰,۰۰۰ نفر',
+        'قدرت سیاسی سرانه اشراف +۱۰',
+      ],
     },
     pressure: {
+      type: 'pressure',
       name: 'شبه‌نظامیان خصوصی',
       icon: '⚔️',
-      description: 'کارمندان +15k، قدرت سیاسی کارگران -2',
+      effects: [
+        'کارمندان +۱۰,۰۰۰ نفر',
+        'قدرت سیاسی سرانه کارگران -۲',
+      ],
     },
     influence: {
+      type: 'influence',
       name: 'مجالس عیاشی',
       icon: '🍷',
-      description: 'قدرت سیاسی روحانیان -10، گرایش اشراف به اربابان +20',
+      effects: [
+        'قدرت سیاسی سرانه روحانیان -۱۰',
+        'گرایش اشراف به اربابان +۲۰',
+      ],
     },
   },
   devout: {
     build: {
+      type: 'build',
       name: 'گسترش وقف',
       icon: '🕌',
-      description: 'قدرت سیاسی کارمندان -5، قدرت سیاسی روحانیان +10',
+      effects: [
+        'قدرت سیاسی سرانه کارمندان -۵',
+        'قدرت سیاسی سرانه روحانیان +۱۰',
+      ],
     },
     pressure: {
+      type: 'pressure',
       name: 'اعلام جهاد',
       icon: '📢',
-      description: 'کارمندان -15k، سربازان +30k',
+      effects: [
+        'کارمندان -۱۰,۰۰۰ نفر',
+        'سربازان +۳۰,۰۰۰ نفر',
+      ],
     },
     influence: {
+      type: 'influence',
       name: 'جشن‌های رمضان',
       icon: '🌙',
-      description: 'گرایش همه طبقات به مذهبیون +5، سربازان -30k',
+      effects: [
+        'گرایش همه طبقات به مذهبیون +۵',
+        'سربازان -۳۰,۰۰۰ نفر',
+      ],
     },
   },
   military: {
     build: {
+      type: 'build',
       name: 'اصلاحات پروسی',
       icon: '🎖️',
-      description: 'گرایش اشراف به نظامیان +20، قدرت سیاسی سربازان +2',
+      effects: [
+        'گرایش اشراف به نظامیان +۲۰',
+        'قدرت سیاسی سرانه سربازان +۲',
+      ],
     },
     pressure: {
+      type: 'pressure',
       name: 'حکومت نظامی',
       icon: '⚠️',
-      description: 'کشاورزان -30k، قدرت سیاسی تاجران -5',
+      effects: [
+        'کشاورزان -۵۰,۰۰۰ نفر',
+        'قدرت سیاسی سرانه تاجران -۵',
+      ],
     },
     influence: {
+      type: 'influence',
       name: 'جنگ با کفار',
       icon: '🏴',
-      description: 'گرایش همه طبقات به نظامیان +5، روحانیان +10k',
+      effects: [
+        'گرایش همه طبقات به نظامیان +۵',
+        'روحانیان +۱۰,۰۰۰ نفر',
+      ],
     },
   },
   capitalists: {
     build: {
+      type: 'build',
       name: 'صنعتی‌سازی',
       icon: '🏭',
-      description: 'کارگران +30k، قدرت سیاسی تاجران +5',
+      effects: [
+        'کارگران +۱۰۰,۰۰۰ نفر',
+        'قدرت سیاسی سرانه تاجران +۵',
+      ],
     },
     pressure: {
+      type: 'pressure',
       name: 'انحصارطلبی',
       icon: '💼',
-      description: 'تاجران +15k، اشراف -10k',
+      effects: [
+        'تاجران +۱۰,۰۰۰ نفر',
+        'اشراف -۱۰,۰۰۰ نفر',
+      ],
     },
     influence: {
+      type: 'influence',
       name: 'مطبوعات آزاد',
       icon: '📰',
-      description: 'گرایش تاجران به سرمایه‌داران +20، گرایش کارمندان به سرمایه‌داران +20',
+      effects: [
+        'گرایش تاجران به سرمایه‌داران +۲۰',
+        'گرایش کارمندان به سرمایه‌داران +۲۰',
+      ],
     },
   },
   intellectuals: {
     build: {
+      type: 'build',
       name: 'دانشگاه‌های پلی‌تکنیک',
       icon: '🎓',
-      description: 'قدرت سیاسی کارمندان +5، قدرت سیاسی اشراف -10',
+      effects: [
+        'قدرت سیاسی سرانه کارمندان +۵',
+        'قدرت سیاسی سرانه اشراف -۱۰',
+      ],
     },
     pressure: {
+      type: 'pressure',
       name: 'نقد سنت',
       icon: '✍️',
-      description: 'روحانیان -10k، قدرت سیاسی کشاورزان -2',
+      effects: [
+        'روحانیان -۱۰,۰۰۰ نفر',
+        'قدرت سیاسی سرانه کشاورزان -۲',
+      ],
     },
     influence: {
+      type: 'influence',
       name: 'نشریات زیرزمینی',
       icon: '📖',
-      description: 'گرایش کارمندان به روشنفکران +20، قدرت سیاسی سربازان -2',
+      effects: [
+        'گرایش کارمندان به روشنفکران +۲۰',
+        'قدرت سیاسی سرانه سربازان -۲',
+      ],
     },
   },
   workers: {
     build: {
+      type: 'build',
       name: 'تعاونی‌های کارگری',
       icon: '🏘️',
-      description: 'قدرت سیاسی سربازان +2، قدرت سیاسی کارگران +2',
+      effects: [
+        'قدرت سیاسی سرانه سربازان +۲',
+        'قدرت سیاسی سرانه کارگران +۲',
+      ],
     },
     pressure: {
+      type: 'pressure',
       name: 'اعتصاب عمومی',
       icon: '✊',
-      description: 'تاجران -15k، گرایش تاجران به روشنفکران +20',
+      effects: [
+        'تاجران -۱۰,۰۰۰ نفر',
+        'گرایش تاجران به روشنفکران +۲۰',
+      ],
     },
     influence: {
+      type: 'influence',
       name: 'بیداری طبقاتی',
       icon: '🚩',
-      description: 'گرایش کشاورزان به اتحادیه +20، گرایش کارگران به اتحادیه +20',
+      effects: [
+        'گرایش کشاورزان به اتحادیه +۲۰',
+        'گرایش کارگران به اتحادیه +۲۰',
+      ],
     },
+  },
+};
+
+export const SPECIAL_ACTIONS = {
+  military: {
+    id: 'military_coup',
+    name: 'کودتای نظامی',
+    icon: '🪖',
+    description: 'قدرت سیاسی سرانه سربازان +۱۰، دور بعد: هیچ جناحی نمی‌تواند تهاجمی باشد (به جز شما)',
+    conditions: [
+      'نفوذ نظامیان > ۲۰٪ و هیچ گروه > ۲۵٪',
+      'یا حداقل ۳ جناح دیگر تهاجمی باشند',
+    ],
+  },
+  intellectuals: {
+    id: 'constitutional_revolution',
+    name: 'انقلاب مشروطه',
+    icon: '📜',
+    description: 'قدرت سیاسی سرانه کارمندان +۵۰، دور بعد: اقدامات نفوذ برای همه مسدود است (به جز شما)',
+    conditions: [
+      'نفوذ روشنفکران > ۱۵٪ و اربابان < ۲۰٪',
+      'شما و ۲ جناح دیگر همکاری داشته باشید',
+    ],
+  },
+  workers: {
+    id: 'general_strike',
+    name: 'اعتصاب عمومی',
+    icon: '✊',
+    description: 'قدرت سیاسی سرانه کارگران +۱۰، دور بعد: اقدامات ساخت برای همه مسدود است (به جز شما)',
+    conditions: [
+      'نفوذ اتحادیه > ۱۵٪ و سرمایه‌داران < ۲۰٪',
+      'فقط شما تهاجمی باشید',
+    ],
+  },
+  devout: {
+    id: 'issue_fatwa',
+    name: 'صدور فتوا',
+    icon: '📿',
+    description: 'قدرت سیاسی سرانه روحانیان +۵۰، دور بعد: اقدامات فشار برای همه مسدود است (به جز شما)',
+    conditions: [
+      'نفوذ مذهبیون > ۲۵٪ و ۱ گروه < ۸٪',
+      'شما دفاعی و ۲ جناح دیگر تهاجمی باشند',
+    ],
+  },
+  landlords: {
+    id: 'coronation_ceremony',
+    name: 'جشن تاج‌گذاری',
+    icon: '👑',
+    description: 'قدرت سیاسی سرانه اشراف +۵۰، دور بعد: همکاری برای همه مسدود است (به جز از/به شما)',
+    conditions: [
+      'نفوذ اربابان > ۲۵٪ و همه دیگران ≤ ۲۰٪',
+      'هیچ کس تهاجمی به شما نباشد',
+    ],
+  },
+  capitalists: {
+    id: 'privatization',
+    name: 'خصوصی‌سازی',
+    icon: '💰',
+    description: 'قدرت سیاسی سرانه تاجران +۵۰، دور بعد: دفاعی برای همه مسدود است (به جز شما)',
+    conditions: [
+      'نفوذ سرمایه‌داران > ۲۰٪ و پرنفوذترین < ۲۵٪',
+      'حداقل ۲ جناح با شما همکاری کنند',
+    ],
   },
 };
 
@@ -205,154 +347,97 @@ export const CLASSES = {
   nobles: {
     id: 'nobles',
     name: 'اشراف',
-    icon: '👑',
+    icon: I('aristocrats'),
     initialPopulation: 120000,
     initialPerCapita: 300,
   },
   clergy: {
     id: 'clergy',
     name: 'روحانیان',
-    icon: '⛪',
+    icon: I('clergymen'),
     initialPopulation: 120000,
     initialPerCapita: 180,
   },
   merchants: {
     id: 'merchants',
     name: 'تاجران',
-    icon: '💰',
+    icon: I('capitalists'),
     initialPopulation: 60000,
     initialPerCapita: 150,
   },
   bureaucrats: {
     id: 'bureaucrats',
     name: 'کارمندان',
-    icon: '🏛️',
+    icon: I('bureaucrats'),
     initialPopulation: 30000,
     initialPerCapita: 120,
   },
   farmers: {
     id: 'farmers',
     name: 'کشاورزان',
-    icon: '🌾',
+    icon: I('farmers'),
     initialPopulation: 900000,
     initialPerCapita: 12,
   },
   soldiers: {
     id: 'soldiers',
     name: 'سربازان',
-    icon: '🪖',
+    icon: I('soldiers'),
     initialPopulation: 180000,
     initialPerCapita: 20,
   },
   laborers: {
     id: 'laborers',
     name: 'کارگران',
-    icon: '🔨',
+    icon: I('laborers'),
     initialPopulation: 480000,
     initialPerCapita: 8,
   },
   peasants: {
     id: 'peasants',
     name: 'رعایا',
-    icon: '🛖',
+    icon: I('peasants'),
     initialPopulation: 4110000,
-    initialPerCapita: 5,
+    initialPerCapita: 1,
   },
 };
 
-export const GOVERNMENTS = {
-  absolute_monarchy: {
-    id: 'absolute_monarchy',
-    name: 'سلطنت مطلقه',
-    icon: '👑',
-    description: 'گروه حاکم: اربابان (ثابت)',
-  },
-  constitutional: {
-    id: 'constitutional',
-    name: 'مشروطه',
-    icon: '📜',
-    description: 'گروه حاکم: جناح با بیشترین نفوذ',
-  },
-  military_dictatorship: {
-    id: 'military_dictatorship',
-    name: 'دیکتاتوری نظامی',
-    icon: '⚔️',
-    description: 'گروه حاکم: نظامیان (ثابت)',
-  },
-  republic: {
-    id: 'republic',
-    name: 'جمهوری',
-    icon: '🗳️',
-    description: 'گروه حاکم: انتخاب شده',
-  },
-};
-
-export const INDICATORS = {
-  legitimacy: { name: 'مشروعیت', icon: '⚖️' },
-  security: { name: 'امنیت', icon: '🛡️' },
-  literacy: { name: 'سوادآموزی', icon: '📖' },
-  religious_authority: { name: 'اقتدار دینی', icon: '🕌' },
-  industrialization: { name: 'صنعتی‌سازی', icon: '🏭' },
-};
-
-export const TOTAL_ROUNDS = 7;
-export const TOTAL_POPULATION = 6000000;
-
-// Helper function to get faction data by ID
-export function getFaction(factionId) {
-  return FACTIONS[factionId];
-}
-
-// Helper function to get all factions as array
+// Helper functions
 export function getAllFactions() {
   return Object.values(FACTIONS);
 }
 
-// Helper function to format numbers (Persian numerals)
-export function formatNumber(num) {
-  if (typeof num !== 'number') return num;
-  
-  const persianDigits = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];
-  
-  return num
-    .toLocaleString('en-US')
-    .split('')
-    .map(char => {
-      const digit = parseInt(char);
-      return isNaN(digit) ? char : persianDigits[digit];
-    })
-    .join('');
+export function getFaction(factionId) {
+  return FACTIONS[factionId];
 }
 
-// Helper function to format percentage
-export function formatPercent(num) {
-  if (typeof num !== 'number') return num;
-  return formatNumber(num.toFixed(1)) + '٪';
-}
-
-// Helper function to get faction actions
 export function getFactionActions(factionId) {
-  const factionActions = ACTIONS_BY_FACTION[factionId];
-  if (!factionActions) return [];
-  
-  return [
-    {
-      type: 'build',
-      name: factionActions.build.name,
-      icon: factionActions.build.icon,
-      effects: [factionActions.build.description],
-    },
-    {
-      type: 'pressure',
-      name: factionActions.pressure.name,
-      icon: factionActions.pressure.icon,
-      effects: [factionActions.pressure.description],
-    },
-    {
-      type: 'influence',
-      name: factionActions.influence.name,
-      icon: factionActions.influence.icon,
-      effects: [factionActions.influence.description],
-    },
-  ];
+  return Object.values(ACTIONS_BY_FACTION[factionId] || {});
+}
+
+export function getAction(factionId, actionType) {
+  return ACTIONS_BY_FACTION[factionId]
+    ? ACTIONS_BY_FACTION[factionId][actionType]
+    : null;
+}
+
+export function getSpecialAction(factionId) {
+  return SPECIAL_ACTIONS[factionId];
+}
+
+export function getAllClasses() {
+  return Object.values(CLASSES);
+}
+
+export function getClass(classId) {
+  return CLASSES[classId];
+}
+
+export function formatNumber(num) {
+  return Number(num).toLocaleString('fa-IR', { maximumFractionDigits: 0, style: 'decimal' });
+}
+
+export function formatPercent(value) {
+  if (value == null || isNaN(value)) return '0%';
+  return Number(value/100).toLocaleString("fa-IR", {style: "percent", maximumFractionDigits: 1});
 }

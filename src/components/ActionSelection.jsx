@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { getFactionActions } from '../data/gameData';
+import { useAvailableOptions } from '../hooks/useGameState';
 
 const ACTION_LEVELS = {
   limited: { name: 'محدود', multiplier: '×۰.۵', color: '#DC2626' },
@@ -8,9 +9,19 @@ const ACTION_LEVELS = {
   super: { name: 'فوق‌قدرتی', multiplier: '×۴', color: '#c9a961' }
 };
 
-export default function ActionSelection({ gameCode, faction, actionLevel, onSubmit, disabled }) {
+export default function ActionSelection({
+  gameCode,
+  faction,
+  actionLevel,
+  gameState,
+  onSubmit,
+  disabled
+}) {
   const [selectedAction, setSelectedAction] = useState(null);
+  const [useSpecial, setUseSpecial] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+
+  const { options: availableOptions } = useAvailableOptions(gameCode, faction, !disabled);
 
   const actions = getFactionActions(faction);
   const levelInfo = ACTION_LEVELS[actionLevel] || ACTION_LEVELS.normal;
@@ -20,7 +31,7 @@ export default function ActionSelection({ gameCode, faction, actionLevel, onSubm
 
     setSubmitting(true);
     try {
-      await onSubmit(selectedAction);
+      await onSubmit(selectedAction, useSpecial);
     } catch (error) {
       console.error('Failed to submit action:', error);
       alert('خطا در ارسال اقدام');
@@ -73,17 +84,22 @@ export default function ActionSelection({ gameCode, faction, actionLevel, onSubm
       <div className="mb-3">
         <h3 className="mb-2" style={{ fontSize: '18px', fontWeight: 600 }}>انتخاب اقدام</h3>
         <div className="grid grid-3">
-          {actions.map(action => (
-            <div
-              key={action.type}
-              className={`card ${selectedAction === action.type ? 'selected' : ''}`}
-              onClick={() => !disabled && setSelectedAction(action.type)}
-              style={{ 
-                cursor: disabled ? 'not-allowed' : 'pointer', 
-                opacity: disabled ? 0.6 : 1,
-                border: selectedAction === action.type ? '2px solid var(--accent-gold)' : '1px solid var(--border-light)'
-              }}
-            >
+          {actions.map(action => {
+            const isAvailable = availableOptions?.availableActions?.[action.type] !== false;
+            const isActionDisabled = disabled || !isAvailable;
+
+            return (
+              <div
+                key={action.type}
+                className={`card ${selectedAction === action.type ? 'selected' : ''}`}
+                onClick={() => !isActionDisabled && setSelectedAction(action.type)}
+                style={{
+                  cursor: isActionDisabled ? 'not-allowed' : 'pointer',
+                  opacity: isActionDisabled ? 0.4 : 1,
+                  border: selectedAction === action.type ? '2px solid var(--accent-gold)' : '1px solid var(--border-light)',
+                  position: 'relative'
+                }}
+              >
               <div style={{ marginBottom: '12px' }}>
                 <div style={{ 
                   display: 'inline-block',
@@ -117,9 +133,9 @@ export default function ActionSelection({ gameCode, faction, actionLevel, onSubm
               </div>
 
               {actionLevel !== 'normal' && (
-                <div style={{ 
-                  marginTop: '12px', 
-                  paddingTop: '12px', 
+                <div style={{
+                  marginTop: '12px',
+                  paddingTop: '12px',
                   borderTop: '1px solid var(--border-light)',
                   fontSize: '11px',
                   color: levelInfo.color,
@@ -128,10 +144,60 @@ export default function ActionSelection({ gameCode, faction, actionLevel, onSubm
                   اثرات {levelInfo.multiplier} می‌شود
                 </div>
               )}
+
+              {/* Restriction Badge */}
+              {!isAvailable && (
+                <div style={{
+                  position: 'absolute',
+                  top: '6px',
+                  right: '6px',
+                  background: '#dc2626',
+                  color: 'white',
+                  padding: '2px 6px',
+                  borderRadius: '3px',
+                  fontSize: '10px',
+                  fontWeight: 600
+                }}>
+                  مسدود
+                </div>
+              )}
             </div>
-          ))}
+            );
+          })}
         </div>
       </div>
+
+      {/* Special Action Checkbox */}
+      {gameState && !gameState.specialsUsed?.[faction] && selectedAction && (
+        <div className="card mb-3" style={{ padding: '16px', textAlign: 'center' }}>
+          <label style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: '8px',
+            cursor: availableOptions?.specialActionConditionsMet ? 'pointer' : 'not-allowed',
+            opacity: availableOptions?.specialActionConditionsMet === false ? 0.5 : 1
+          }}>
+            <input
+              type="checkbox"
+              checked={useSpecial}
+              onChange={(e) => setUseSpecial(e.target.checked)}
+              disabled={disabled || !availableOptions?.specialActionConditionsMet}
+            />
+            <span style={{ fontSize: '16px', fontWeight: 600 }}>
+              استفاده از اقدام ویژه (فقط یکبار در بازی)
+            </span>
+          </label>
+          <p style={{ fontSize: '13px', color: 'var(--text-secondary)', marginTop: '8px' }}>
+            اقدام ویژه در کنار اقدام عادی شما اجرا می‌شود
+          </p>
+          {availableOptions?.specialActionConditionsMet === false && (
+            <p style={{ fontSize: '12px', color: '#dc2626', marginTop: '8px', fontWeight: 600 }}>
+              شرایط استفاده از اقدام ویژه فراهم نیست
+            </p>
+          )}
+        </div>
+      )}
 
       {/* Submit Button */}
       {selectedAction && (
@@ -142,7 +208,7 @@ export default function ActionSelection({ gameCode, faction, actionLevel, onSubm
             disabled={disabled || submitting}
             style={{ minWidth: '200px' }}
           >
-            {submitting ? 'در حال ارسال...' : 'ثبت اقدام'}
+            {submitting ? 'در حال ارسال...' : useSpecial ? 'ثبت اقدام + اقدام ویژه' : 'ثبت اقدام'}
           </button>
         </div>
       )}

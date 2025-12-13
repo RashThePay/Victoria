@@ -65,7 +65,7 @@ export default function App() {
     <div className="app-root">
       <header className="app-hero">
         <h1>ویکتوریا</h1>
-        <p className="subtitle">شبیه‌سازی سیاسی ایران قرن نوزدهم • ۱۸۷۰-۱۹۰۰ میلادی</p>
+        <p className="subtitle">شبیه‌سازی سیاسی ایران قرن نوزدهم</p>
         
         {/* Show session indicator when in game */}
         {gameState !== 'lobby' && (
@@ -83,7 +83,8 @@ export default function App() {
       </header>
 
       <main>
-        {gameState === 'lobby' && (
+        
+ {gameState === 'lobby' && (
           <GameLobby
             onGameCreated={handleGameCreated}
             onGameJoined={handleGameJoined}

@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { createGame, getGameState } from '../services/api';
+import QuickFactionSelect from './QuickFactionSelect';
 
 export default function GameLobby({ onGameCreated, onGameJoined }) {
   const [loading, setLoading] = useState(false);
@@ -107,7 +108,7 @@ export default function GameLobby({ onGameCreated, onGameJoined }) {
               className="form-input"
               placeholder="مثال: A1B2C3"
               value={joinCode}
-              onChange={(e) => setJoinCode(e.target.value.toUpperCase())}
+              onChange={(e) => setJoinCode(e.target.value)}
               disabled={loading}
               style={{ textAlign: 'center', fontSize: '20px', letterSpacing: '2px' }}
             />
@@ -141,29 +142,30 @@ export default function GameLobby({ onGameCreated, onGameJoined }) {
       )}
 
       {/* Game Rules Summary */}
-      <div className="panel" style={{ gridColumn: '1 / -1' }}>
-        <h3 className="mb-2">قوانین بازی</h3>
-        <div className="grid grid-3">
-          <div className="card">
-            <h4 style={{ marginBottom: '8px' }}>⚔️ موضع‌گیری</h4>
-            <p style={{ color: 'var(--text-secondary)', fontSize: '14px' }}>
-              هر دور یکی از موضع‌های دفاعی، همکاری یا تهاجمی را انتخاب کنید و جناح هدف را مشخص کنید.
-            </p>
-          </div>
-          <div className="card">
-            <h4 style={{ marginBottom: '8px' }}>🎯 اقدامات</h4>
-            <p style={{ color: 'var(--text-secondary)', fontSize: '14px' }}>
-              سه نوع اقدام: ساخت (زیرساخت)، فشار (سرکوب) و نفوذ (تبلیغات) برای تاثیرگذاری بر طبقات.
-            </p>
-          </div>
-          <div className="card">
-            <h4 style={{ marginBottom: '8px' }}>🏆 پیروزی</h4>
-            <p style={{ color: 'var(--text-secondary)', fontSize: '14px' }}>
-              امتیاز از طریق کسب نفوذ، کنترل حکومت و دستیابی به اهداف منحصربه‌فرد جناح خود.
-            </p>
+      
+        <div className="panel" style={{ gridColumn: '1 / -1' }}>
+          <h3 className="mb-2">قوانین بازی</h3>
+          <div className="grid grid-3">
+            <div className="card">
+              <h4 style={{ marginBottom: '8px' }}>⚔️ موضع‌گیری</h4>
+              <p style={{ color: 'var(--text-secondary)', fontSize: '14px' }}>
+                هر دور یکی از موضع‌های دفاعی، همکاری یا تهاجمی را انتخاب کنید و جناح هدف را مشخص کنید.
+              </p>
+            </div>
+            <div className="card">
+              <h4 style={{ marginBottom: '8px' }}>🎯 اقدامات</h4>
+              <p style={{ color: 'var(--text-secondary)', fontSize: '14px' }}>
+                سه نوع اقدام: ساخت (زیرساخت)، فشار (سرکوب) و نفوذ (تبلیغات) برای تاثیرگذاری بر طبقات.
+              </p>
+            </div>
+            <div className="card">
+              <h4 style={{ marginBottom: '8px' }}>🏆 پیروزی</h4>
+              <p style={{ color: 'var(--text-secondary)', fontSize: '14px' }}>
+                امتیاز از طریق کسب نفوذ، کنترل حکومت و دستیابی به اهداف منحصربه‌فرد جناح خود.
+              </p>
+            </div>
           </div>
         </div>
-      </div>
     </div>
   );
 }

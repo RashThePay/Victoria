@@ -2,15 +2,14 @@
 // Communicates with Google Apps Script backend
 
 // TODO: Replace with your deployed Google Apps Script URL
-const API_URL = import.meta.env.VITE_API_URL || 'https://script.google.com/macros/s/AKfycbxd57JgN2-sP5tNWDemCujN3hPnwLrVRvWaNnNoiSPfqRUKPns1Kp1M1TupDUUCZ4WW/exec';
+const API_URL = import.meta.env.VITE_API_URL || process.env.VITE_API_URL;
 
 /**
- * Make a POST request to the backend
+ * Make a GET request to the backend
  */
 async function apiRequest(payload) {
   try {
     const response = await fetch(`${API_URL}?${new URLSearchParams(payload)}`);
-
     const data = await response.json();
     return data;
   } catch (error) {
@@ -62,26 +61,54 @@ export async function submitStance(gameCode, faction, stance, target) {
  * @param {string} gameCode - The game identifier
  * @param {string} faction - Player's faction
  * @param {string} actionType - Action type (build/pressure/influence)
+ * @param {boolean} useSpecial - Whether to use special action
  * @returns {Promise<{success: boolean, message: string} | {error: string}>}
  */
-export async function submitAction(gameCode, faction, actionType) {
+export async function submitAction(gameCode, faction, actionType, useSpecial = false) {
   return apiRequest({
     action: 'submitAction',
     gameCode,
     faction,
     actionType,
+    useSpecial: useSpecial ? 'true' : 'false',
   });
 }
 
 /**
- * Get submission status for current round
+ * Get stance submission status for current round
  * @param {string} gameCode - The game identifier
- * @returns {Promise<{success: boolean, stancesSubmitted: string[], actionsSubmitted: string[], allSubmitted: boolean} | {error: string}>}
+ * @returns {Promise<{success: boolean, submitted: string[], remaining: string[], allSubmitted: boolean, stances: object} | {error: string}>}
+ */
+export async function getStanceStatus(gameCode) {
+  return apiRequest({
+    action: 'getStanceStatus',
+    gameCode,
+  });
+}
+
+/**
+ * Get action submission status for current round
+ * @param {string} gameCode - The game identifier
+ * @returns {Promise<{success: boolean, submitted: string[], remaining: string[], allSubmitted: boolean} | {error: string}>}
  */
 export async function getSubmissionStatus(gameCode) {
   return apiRequest({
     action: 'getSubmissionStatus',
     gameCode,
+  });
+}
+
+/**
+ * Get available options for a faction (considering restrictions)
+ * @param {string} gameCode - The game identifier
+ * @param {string} faction - Player's faction
+ * @returns {Promise<{success: boolean, availableStances: object, availableActions: object, specialActionAvailable: boolean, specialActionConditionsMet: boolean} | {error: string}>}
+ */
+export async function getAvailableOptions(gameCode, faction) {
+  return apiRequest({
+    action: 'getAvailableOptions',
+    gameCode,
+    faction,
   });
 }
 
