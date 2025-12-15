@@ -15,17 +15,18 @@ export default function ScoreBoard({ gameState, currentFaction }) {
         <span className="panel-badge">دور {formatNumber(gameState.round)}/۷</span>
       </div>
 
-      <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+      <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', overflow: 'hidden' }}>
         {sortedScores.map(({ faction, score, data }, index) => (
           <div
             key={faction}
             className={`card ${faction} faction-card ${faction === currentFaction ? 'highlight-border' : ''}`}
             style={{
               flex: '1 1 calc(33.333% - 8px)',
-              minWidth: '160px',
+              minWidth: '140px',
               padding: '10px',
               position: 'relative',
               border: faction === currentFaction ? `2px solid ${data.color}` : undefined,
+              boxSizing: 'border-box'
             }}
           >
             {index === 0 && score > 0 && (
@@ -57,7 +58,7 @@ export default function ScoreBoard({ gameState, currentFaction }) {
               </div>
             </div>
 
-            <div style={{ display: 'flex', alignItems: 'baseline', gap: '4px' }}>
+            <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: "end", gap: '4px' }}>
               <div style={{ fontSize: '22px', fontWeight: 700 }}>
                 {formatNumber(score)}
               </div>

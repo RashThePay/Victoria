@@ -1,7 +1,7 @@
 import React from 'react';
 import { formatNumber, formatPercent, getFaction, getAction, SPECIAL_ACTIONS } from '../data/gameData';
 
-export default function RoundResults({ roundData, onContinue }) {
+export default function RoundResults({ roundData }) {
   if (!roundData) return null;
 
   const { round, stances, actions, effects, scores } = roundData;
@@ -13,34 +13,6 @@ export default function RoundResults({ roundData, onContinue }) {
       </div>
 
       {/* Stances */}
-      <div className="card mb-3">
-        <h3 style={{ fontSize: '18px', marginBottom: '12px' }}>🎭 موضع‌های اعلام شده</h3>
-        <div className="grid grid-3">
-          {Object.entries(stances || {}).map(([faction, data]) => {
-            const factionData = getFaction(faction);
-            const targetData = getFaction(data.target);
-
-            return (
-              <div key={faction} className={`card ${faction}`} style={{ padding: '12px' }}>
-                <div className="faction-name" style={{ marginBottom: '8px', fontSize: '14px' }}>
-                  {factionData.icon} {factionData.name}
-                </div>
-                <div style={{ fontSize: '13px' }}>
-                  <div style={{ marginBottom: '4px' }}>
-                    موضع: <strong>
-                      {data.stance === 'defensive' ? '🛡️ دفاعی' :
-                       data.stance === 'cooperative' ? '🤝 همکاری' : '⚔️ تهاجمی'}
-                    </strong>
-                  </div>
-                  <div>
-                    هدف: <strong>{targetData.icon} {targetData.name}</strong>
-                  </div>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      </div>
 
       {/* Actions */}
       <div className="card mb-3">
@@ -55,7 +27,7 @@ export default function RoundResults({ roundData, onContinue }) {
             return (
               <div key={faction} className={`card ${faction}`} style={{ padding: '12px' }}>
                 <div className="faction-name" style={{ marginBottom: '8px', fontSize: '14px' }}>
-                  {factionData.icon} {factionData.name}
+                  <div style={{ height: "12px", display: "inline-block" }}>{factionData.icon}</div> {factionData.name}
                 </div>
 
                 <div style={{ fontSize: '13px', marginBottom: '8px' }}>
@@ -63,7 +35,7 @@ export default function RoundResults({ roundData, onContinue }) {
                     سطح: <strong>
                       {data.level === 'limited' ? '⚠️ محدود' :
                        data.level === 'normal' ? '✓ عادی' :
-                       data.level === 'boosted' ? '⚡ قدرتی' : '🔥 فوق‌قدرتی'}
+                       data.level === 'powered' ? '⚡ قدرتی' : '🔥 فوق‌قدرتی'}
                     </strong>
                   </div>
                   <div style={{ marginBottom: '4px' }}>
@@ -123,7 +95,7 @@ export default function RoundResults({ roundData, onContinue }) {
                   }}
                 >
                   <div className="faction-name" style={{ marginBottom: '8px', fontSize: '14px' }}>
-                    {factionData.icon} {factionData.name}
+                   <div style={{ height: "12px", display: "inline-block" }}> {factionData.icon}</div> {factionData.name}
                   </div>
                   <div style={{
                     fontSize: '24px',
@@ -138,11 +110,6 @@ export default function RoundResults({ roundData, onContinue }) {
           </div>
         </div>
       )}
-
-      {/* Continue Button */}
-      <button className="btn btn-primary" onClick={onContinue} style={{ width: '100%' }}>
-        ادامه به دور بعد ←
-      </button>
     </div>
   );
 }

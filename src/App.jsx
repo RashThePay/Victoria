@@ -3,6 +3,7 @@ import GameLobby from './components/GameLobby';
 import GameBoard from './components/GameBoard';
 import { getAllFactions } from './data/gameData';
 import StorageService from './services/storage';
+import QuickFactionSelect from './components/QuickFactionSelect';
 
 export default function App() {
   const [gameState, setGameState] = useState('lobby'); // 'lobby', 'faction-select', 'playing'
@@ -12,13 +13,13 @@ export default function App() {
   // Check for saved session on mount
   useEffect(() => {
     const savedData = StorageService.getAllData();
-    
+
     if (savedData.gameCode && savedData.faction) {
       // Restore saved session
       setGameCode(savedData.gameCode);
       setSelectedFaction(savedData.faction);
       setGameState('playing');
-      
+
       console.log('Restored saved session:', {
         gameCode: savedData.gameCode,
         faction: savedData.faction,
@@ -48,7 +49,7 @@ export default function App() {
   const handleBackToLobby = () => {
     // Clear saved session
     StorageService.clearAll();
-    
+
     setGameState('lobby');
     setGameCode('');
     setSelectedFaction(null);
@@ -66,7 +67,7 @@ export default function App() {
       <header className="app-hero">
         <h1>ویکتوریا</h1>
         <p className="subtitle">شبیه‌سازی سیاسی ایران قرن نوزدهم</p>
-        
+
         {/* Show session indicator when in game */}
         {gameState !== 'lobby' && (
           <div className="session-indicator">
@@ -83,8 +84,8 @@ export default function App() {
       </header>
 
       <main>
-        
- {gameState === 'lobby' && (
+
+        {gameState === 'lobby' && (
           <GameLobby
             onGameCreated={handleGameCreated}
             onGameJoined={handleGameJoined}
@@ -109,6 +110,7 @@ export default function App() {
         )}
       </main>
 
+      <QuickFactionSelect onSelectFaction={handleFactionSelected} />
       <footer className="app-footer">
         <p>طرح: ویکتوریایی - قاجار • ساخته شده با React و Google Apps Script</p>
         {StorageService.hasSavedSession() && gameState === 'lobby' && (
@@ -159,9 +161,8 @@ function FactionSelector({ gameCode, onFactionSelected, onBack }) {
         {factions.map((faction) => (
           <div
             key={faction.id}
-            className={`card faction-card ${faction.id} ${
-              selectedFaction === faction.id ? 'selected' : ''
-            }`}
+            className={`card faction-card ${faction.id} ${selectedFaction === faction.id ? 'selected' : ''
+              }`}
             onClick={() => handleSelectFaction(faction.id)}
           >
             <div style={{ display: 'flex', alignItems: 'center', marginBottom: '0.75rem' }}>

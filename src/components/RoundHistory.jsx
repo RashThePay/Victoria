@@ -53,7 +53,7 @@ export default function RoundHistory({ gameState }) {
                       <span
                         key={faction}
                         className={`panel-badge ${faction}`}
-                        style={{ fontSize: '11px' }}
+                        style={{ fontSize: '11px', width: "fit-content", display:"flex"  }}
                       >
                         {factionData.icon} {stanceIcon}
                       </span>
@@ -73,16 +73,15 @@ export default function RoundHistory({ gameState }) {
                     const levelIcon =
                       data.level === 'limited' ? '⚠️' :
                       data.level === 'normal' ? '✓' :
-                      data.level === 'boosted' ? '⚡' : '🔥';
+                      data.level === 'powered' ? '⚡' : '🔥';
 
                     return (
                       <span
                         key={faction}
                         className={`panel-badge ${faction}`}
-                        style={{ fontSize: '11px' }}
+                        style={{ fontSize: '11px', width: "fit-content", display:"flex"  }}
                       >
-                        {factionData.icon} {levelIcon}
-                        {data.useSpecial && ' ⭐'}
+                        {factionData.icon} {levelIcon} {data.useSpecial && ' ⭐'}
                       </span>
                     );
                   })}
@@ -104,7 +103,7 @@ export default function RoundHistory({ gameState }) {
                           <span
                             key={faction}
                             className={`panel-badge ${faction}`}
-                            style={{ fontSize: '11px' }}
+                            style={{ fontSize: '11px', width: "fit-content", display:"flex" }}
                           >
                             {factionData.icon} +{formatNumber(score)}
                           </span>

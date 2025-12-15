@@ -20,7 +20,7 @@ export default function PopulationDisplay({ gameState }) {
   const sortedClasses = [...classesData].sort((a, b) => b.perCapita - a.perCapita);
 
   return (
-    <div className="panel" style={{gridRow: "span 1 / span 2"}}>
+    <div className="panel">
       <div className="panel-header">
         <h3 className="panel-title">👥 طبقات اجتماعی</h3>
         <button

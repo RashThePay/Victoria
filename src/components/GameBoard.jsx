@@ -51,7 +51,7 @@ export default function GameBoard({ gameCode, faction, onBack }) {
   const getActionLevelDisplay = (level) => {
     if (level === 'limited') return { text: '⚠️ محدود', color: '#dc2626' };
     if (level === 'normal') return { text: '✓ عادی', color: '#6b5a4a' };
-    if (level === 'boosted') return { text: '⚡ قدرتی', color: '#f59e0b' };
+    if (level === 'powered') return { text: '⚡ قدرتی', color: '#f59e0b' };
     if (level === 'super') return { text: '🔥 فوق‌قدرتی', color: '#10b981' };
     return { text: '✓ عادی', color: '#6b5a4a' };
   };
@@ -155,18 +155,6 @@ export default function GameBoard({ gameCode, faction, onBack }) {
     setShowRoundResult(false);
   };
 
-  // Show round results modal
-  if (showRoundResult && gameState?.lastRoundResult) {
-    return (
-      <div className="game-container">
-        <RoundResults
-          roundData={gameState.lastRoundResult}
-          onContinue={handleContinueFromResults}
-        />
-      </div>
-    );
-  }
-
   return (
     <div>
       {/* Header */}
@@ -201,14 +189,8 @@ export default function GameBoard({ gameCode, faction, onBack }) {
       </div>
       <div className="game-container">
 
-        {/* ScoreBoard */}
-        <ScoreBoard gameState={gameState} currentFaction={faction} />
-
-        {/* Round History */}
-        <RoundHistory gameState={gameState} />
-        <QuickFactionSelect onSelectFaction={StorageService.saveFaction}/>
         {/* Main Content */}
-        <div className="game-board">
+        <div className='game-col'>
           {/* Phase Display */}
           {phase === 'submit_stance' && (
             <StanceSelection
@@ -252,7 +234,7 @@ export default function GameBoard({ gameCode, faction, onBack }) {
           {phase === 'submit_action' && stanceStatus?.stances && (
             <>
               {/* Show Revealed Stances with Action Levels */}
-              <div className="panel mb-3">
+              <div className="panel">
                 <div className="panel-header">
                   <h2 className="panel-title">📊 موضع‌ها</h2>
                 </div>
@@ -294,8 +276,12 @@ export default function GameBoard({ gameCode, faction, onBack }) {
                           </div>
                           <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', fontSize: '11px', color: 'var(--text-secondary)' }}>
                             <span>{stance === 'defensive' ? '🛡️ دفاعی' : stance === 'cooperative' ? '🤝 همکاری' : '⚔️ تهاجمی'}</span>
-                            <span>→</span>
-                            <span>{getFaction(target)?.icon} {getFaction(target)?.name}</span>
+                            <span>←</span>
+                            <span>
+                              <div style={{ height: "12px", display: "inline-block" }}>
+                                {getFaction(target)?.icon}
+                              </div>
+                              {getFaction(target)?.name}</span>
                           </div>
                         </div>
 
@@ -381,20 +367,32 @@ export default function GameBoard({ gameCode, faction, onBack }) {
               </div>
             </div>
           )}
-        </div>
-        {/* Influence Display */}
-        {gameState.influence && (
-          <InfluenceDisplay gameState={gameState} currentFaction={faction} />
-        )}
-        {/* Faction Support Chart */}
-        {gameState.populations && gameState.alignments && (
-          <FactionSupportChart gameState={gameState} />
-        )}
-        {/* Population Display */}
-        {gameState.populations && (
-          <PopulationDisplay gameState={gameState} />
-        )}
+          {gameState.lastRoundResult && <RoundResults
+          roundData={gameState.lastRoundResult}
+        />}
+          {/* ScoreBoard */}
+          <ScoreBoard gameState={gameState} currentFaction={faction} />
 
+          {/* Round History */}
+          {/* <RoundHistory gameState={gameState} /> */}
+       
+        </div>
+        <div className='game-col'>
+
+          {/* Influence Display */}
+          {gameState.influence && (
+            <InfluenceDisplay gameState={gameState} currentFaction={faction} />
+          )}
+          {/* Faction Support Chart */}
+          {gameState.populations && gameState.alignments && (
+            <FactionSupportChart gameState={gameState} />
+          )}
+          {/* Population Display */}
+          {gameState.populations && (
+            <PopulationDisplay gameState={gameState} />
+          )}
+        </div>
+  
       </div>
 
     </div>

@@ -1,0 +1,312 @@
+{
+    "round": 3,
+    "populations": {
+        "nobles": 110000,
+        "clergy": 80000,
+        "merchants": 30000,
+        "bureaucrats": 20000,
+        "farmers": 750000,
+        "soldiers": 180000,
+        "laborers": 680000,
+        "peasants": 4150000
+    },
+    "perCapita": {
+        "nobles": 330,
+        "clergy": 180,
+        "merchants": 130,
+        "bureaucrats": 120,
+        "farmers": 4,
+        "soldiers": 16,
+        "laborers": 8,
+        "peasants": 1
+    },
+    "alignments": {
+        "nobles": {
+            "landlords": 90,
+            "devout": 25,
+            "military": 50,
+            "capitalists": 30,
+            "intellectuals": 20,
+            "workers": 0
+        },
+        "clergy": {
+            "landlords": 20,
+            "devout": 85,
+            "military": 20,
+            "capitalists": 10,
+            "intellectuals": 0,
+            "workers": 20
+        },
+        "merchants": {
+            "landlords": 20,
+            "devout": 25,
+            "military": 20,
+            "capitalists": 60,
+            "intellectuals": 110,
+            "workers": 0
+        },
+        "bureaucrats": {
+            "landlords": 20,
+            "devout": 25,
+            "military": 10,
+            "capitalists": 30,
+            "intellectuals": 110,
+            "workers": 30
+        },
+        "farmers": {
+            "landlords": 60,
+            "devout": 55,
+            "military": 20,
+            "capitalists": 30,
+            "intellectuals": 20,
+            "workers": 30
+        },
+        "soldiers": {
+            "landlords": 20,
+            "devout": 35,
+            "military": 80,
+            "capitalists": 10,
+            "intellectuals": 20,
+            "workers": 30
+        },
+        "laborers": {
+            "landlords": 0,
+            "devout": 25,
+            "military": 20,
+            "capitalists": 0,
+            "intellectuals": 50,
+            "workers": 80
+        },
+        "peasants": {
+            "landlords": 0,
+            "devout": 25,
+            "military": 10,
+            "capitalists": 10,
+            "intellectuals": 0,
+            "workers": 10
+        }
+    },
+    "scores": {
+        "landlords": 25,
+        "devout": 25,
+        "military": 10,
+        "capitalists": 0,
+        "intellectuals": 0,
+        "workers": 0
+    },
+    "specialsUsed": {
+        "landlords": false,
+        "devout": false,
+        "military": false,
+        "capitalists": false,
+        "intellectuals": false,
+        "workers": false
+    },
+    "influence": {
+        "landlords": 24.75095620441659,
+        "devout": 25.406208005663842,
+        "military": 17.134219976781363,
+        "capitalists": 12.366858544820948,
+        "intellectuals": 11.192468811351144,
+        "workers": 9.149288456966122
+    },
+    "currentRoundSubmissions": {
+        "landlords": {
+            "hasStance": true,
+            "hasAction": true,
+            "stance": "cooperative",
+            "target": "military",
+            "action": null,
+            "useSpecial": null
+        },
+        "devout": {
+            "hasStance": true,
+            "hasAction": true,
+            "stance": "defensive",
+            "target": "capitalists",
+            "action": null,
+            "useSpecial": null
+        },
+        "military": {
+            "hasStance": true,
+            "hasAction": true,
+            "stance": "cooperative",
+            "target": "landlords",
+            "action": null,
+            "useSpecial": null
+        },
+        "capitalists": {
+            "hasStance": true,
+            "hasAction": true,
+            "stance": "aggressive",
+            "target": "landlords",
+            "action": null,
+            "useSpecial": null
+        },
+        "intellectuals": {
+            "hasStance": true,
+            "hasAction": true,
+            "stance": "cooperative",
+            "target": "military",
+            "action": null,
+            "useSpecial": null
+        },
+        "workers": {
+            "hasStance": true,
+            "hasAction": true,
+            "stance": "cooperative",
+            "target": "intellectuals",
+            "action": null,
+            "useSpecial": null
+        }
+    },
+    "lastRoundScores": {
+        "landlords": 15,
+        "devout": 10,
+        "military": 5,
+        "capitalists": 0,
+        "intellectuals": 0,
+        "workers": 0
+    },
+    "roundHistory": [
+        {
+            "round": 2,
+            "stances": {
+                "landlords": {
+                    "stance": "cooperative",
+                    "target": "military"
+                },
+                "devout": {
+                    "stance": "defensive",
+                    "target": "capitalists"
+                },
+                "military": {
+                    "stance": "cooperative",
+                    "target": "landlords"
+                },
+                "capitalists": {
+                    "stance": "aggressive",
+                    "target": "landlords"
+                },
+                "intellectuals": {
+                    "stance": "cooperative",
+                    "target": "military"
+                },
+                "workers": {
+                    "stance": "cooperative",
+                    "target": "intellectuals"
+                }
+            },
+            "actions": {
+                "landlords": {
+                    "action": "build",
+                    "level": "boosted",
+                    "useSpecial": false
+                },
+                "devout": {
+                    "action": "pressure",
+                    "level": "normal",
+                    "useSpecial": false
+                },
+                "military": {
+                    "action": "pressure",
+                    "level": "super",
+                    "useSpecial": false
+                },
+                "capitalists": {
+                    "action": "pressure",
+                    "level": "normal",
+                    "useSpecial": false
+                },
+                "intellectuals": {
+                    "action": "pressure",
+                    "level": "super",
+                    "useSpecial": true
+                },
+                "workers": {
+                    "action": "pressure",
+                    "level": "boosted",
+                    "useSpecial": false
+                }
+            },
+            "scores": {
+                "landlords": 15,
+                "devout": 10,
+                "military": 5,
+                "capitalists": 0,
+                "intellectuals": 0,
+                "workers": 0
+            }
+        }
+    ],
+    "lastRoundResult": {
+        "round": 2,
+        "stances": {
+            "landlords": {
+                "stance": "cooperative",
+                "target": "military"
+            },
+            "devout": {
+                "stance": "defensive",
+                "target": "capitalists"
+            },
+            "military": {
+                "stance": "cooperative",
+                "target": "landlords"
+            },
+            "capitalists": {
+                "stance": "aggressive",
+                "target": "landlords"
+            },
+            "intellectuals": {
+                "stance": "cooperative",
+                "target": "military"
+            },
+            "workers": {
+                "stance": "cooperative",
+                "target": "intellectuals"
+            }
+        },
+        "actions": {
+            "landlords": {
+                "action": "build",
+                "level": "boosted",
+                "useSpecial": false
+            },
+            "devout": {
+                "action": "pressure",
+                "level": "normal",
+                "useSpecial": false
+            },
+            "military": {
+                "action": "pressure",
+                "level": "super",
+                "useSpecial": false
+            },
+            "capitalists": {
+                "action": "pressure",
+                "level": "normal",
+                "useSpecial": false
+            },
+            "intellectuals": {
+                "action": "pressure",
+                "level": "super",
+                "useSpecial": true
+            },
+            "workers": {
+                "action": "pressure",
+                "level": "boosted",
+                "useSpecial": false
+            }
+        },
+        "scores": {
+            "landlords": 15,
+            "devout": 10,
+            "military": 5,
+            "capitalists": 0,
+            "intellectuals": 0,
+            "workers": 0
+        }
+    },
+    "nextRoundRestrictions": {}
+}

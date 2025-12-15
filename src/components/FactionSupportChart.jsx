@@ -114,7 +114,7 @@ export default function FactionSupportChart({ gameState }) {
                       onMouseEnter={(e) => e.currentTarget.style.opacity = '0.8'}
                       onMouseLeave={(e) => e.currentTarget.style.opacity = '1'}
                     >
-                      {classPower > 550000 && <div style={{padding: '2px'}}>{classData.icon}</div>}
+                      {classPercentage > 20 && <div style={{padding: '2px'}}>{classData.icon}</div>}
                     </div>
                   );
                 })}

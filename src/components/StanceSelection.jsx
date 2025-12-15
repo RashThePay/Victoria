@@ -173,7 +173,7 @@ export default function StanceSelection({ gameCode, faction, onSubmit, disabled 
               fontWeight: 600
             }}
           >
-            {submitting ? 'در حال ارسال...' : `ثبت: ${selectedStanceData?.name} → ${selectedTargetData?.name}`}
+            {submitting ? 'در حال ارسال...' : `ثبت: ${selectedStanceData?.name} ← ${selectedTargetData?.name}`}
           </button>
         </div>
       )}

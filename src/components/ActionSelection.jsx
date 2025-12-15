@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { getFactionActions } from '../data/gameData';
+import { getFactionActions, getSpecialAction } from '../data/gameData';
 import { useAvailableOptions } from '../hooks/useGameState';
 
 const ACTION_LEVELS = {
@@ -185,7 +185,7 @@ export default function ActionSelection({
               disabled={disabled || !availableOptions?.specialActionConditionsMet}
             />
             <span style={{ fontSize: '16px', fontWeight: 600 }}>
-              استفاده از اقدام ویژه (فقط یکبار در بازی)
+              {getSpecialAction(faction).icon} {getSpecialAction(faction).name}
             </span>
           </label>
           <p style={{ fontSize: '13px', color: 'var(--text-secondary)', marginTop: '8px' }}>
@@ -193,9 +193,12 @@ export default function ActionSelection({
           </p>
           {availableOptions?.specialActionConditionsMet === false && (
             <p style={{ fontSize: '12px', color: '#dc2626', marginTop: '8px', fontWeight: 600 }}>
-              شرایط استفاده از اقدام ویژه فراهم نیست
+              شرایط استفاده از اقدام ویژه فراهم نیست: {getSpecialAction(faction).conditions.join("، یا ")}
             </p>
           )}
+          {
+            useSpecial && <p>{getSpecialAction(faction).description}</p>
+          }
         </div>
       )}
 
