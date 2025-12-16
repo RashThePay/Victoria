@@ -11,7 +11,7 @@ export function Icon({ icon }) {
             justifyContent: 'center',
             fontSize: 'inherit',
             pointerEvents: 'none',
-            backgroundImage: `url(/icons/${icon}.png)`,
+            backgroundImage: `url(/Victoria/icons/${icon}.png)`,
             backgroundSize: 'contain',
             backgroundRepeat: 'no-repeat',
             backgroundPosition: 'center',
