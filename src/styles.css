@@ -378,7 +378,7 @@ h1, h2, h3, h4, h5, h6 {
   max-width: 100%;
   overflow-x: hidden;
 }
-.game-container > div {               /* Your grid items */
+.game-container {           /* Your grid items */
   break-inside: avoid;      /* Prevents item from splitting across columns */
   margin-bottom: 20px;      /* Vertical space between items (adjust as needed) */
   display: inline-block;    /* Ensures full width in column */

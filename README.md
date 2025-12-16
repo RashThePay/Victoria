@@ -70,9 +70,9 @@ client/
    - 👑 اربابان (Landlords)
    - ⛪ مذهبیون (Devout)
    - 🪖 نظامیان (Military)
-   - 💰 سرمایه‌داران (Capitalists)
+   - 💰 بازاریان (Capitalists)
    - 📚 روشنفکران (Intellectuals)
-   - 🔨 اتحادیه کارگران (Workers)
+   - 🔨 زحمتکشان (Workers)
 
 3. **Each Round**:
    - Choose your stance (Defensive/Cooperative/Aggressive)

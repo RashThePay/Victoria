@@ -2,7 +2,7 @@
 // Communicates with Google Apps Script backend
 
 // TODO: Replace with your deployed Google Apps Script URL
-const API_URL = import.meta.env.VITE_API_URL || process.env.VITE_API_URL;
+const API_URL = "https://script.google.com/macros/s/AKfycbylq56cZ-i6WgblHePFCTZtqTUKc6B49n6PbZbUsmEG0_wjj2_YbCNFthiRkizIuMln/exec";
 
 /**
  * Make a GET request to the backend

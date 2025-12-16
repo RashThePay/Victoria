@@ -28,7 +28,7 @@ export const FACTIONS = {
   },
   capitalists: {
     id: 'capitalists',
-    name: 'سرمایه‌داران',
+    name: 'بازاریان',
     description: 'بورژوازی تاجران',
     icon: I('industrialists'),
     color: '#FF8C00',
@@ -44,7 +44,7 @@ export const FACTIONS = {
   },
   workers: {
     id: 'workers',
-    name: 'اتحادیه کارگران',
+    name: 'زحمتکشان',
     description: 'جنبش کارگری',
     icon: I('trade_unions'),
     color: '#DC143C',
